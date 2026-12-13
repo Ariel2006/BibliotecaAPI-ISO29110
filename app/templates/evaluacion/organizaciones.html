@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado, barra, csrf %}
+{% block titulo %}Organizaciones{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><p class="miga">M4 · Lista de verificación</p><h1>Organizaciones y proyectos evaluados</h1>
+    <p>Seleccione la organización activa; luego abra la ficha de una norma y pulse «Evaluar esta norma».</p></div>
+</div>
+
+<div class="tabla-env tarjeta" style="padding:0">
+<table>
+  <thead><tr><th>Organización / proyecto</th><th class="num">Personas</th><th>Perfil objetivo</th><th class="num">Normas evaluadas</th><th>Cumplimiento global</th><th>Estado</th><th>Acciones</th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+    {% set g = f.resumen.global %}
+    <tr>
+      <td><strong>{{ f.org.nombre }}</strong>{% if org_activa and org_activa.id == f.org.id %} <span class="pastilla">activa</span>{% endif %}
+        {% if not f.org.es_vse %}<br><small class="texto--en-progreso">Más de 25 personas: no es una VSE según ISO/IEC 29110.</small>{% endif %}
+        {% if f.org.sector %}<br><small class="tenue">{{ f.org.sector }}</small>{% endif %}</td>
+      <td class="num">{{ f.org.numero_personas }}</td>
+      <td>{{ f.org.perfil_objetivo }}</td>
+      <td class="num">{{ f.resumen.filas|length }}</td>
+      <td style="min-width:150px">{{ g.porcentaje_texto }} {{ barra(g.porcentaje, g.estado) }}</td>
+      <td>{{ estado(g.estado) }}</td>
+      <td>
+        <div class="acciones">
+          <form class="en-linea" method="post" action="{{ url_for('evaluacion.activar_organizacion', org_id=f.org.id) }}">{{ csrf() }}
+            <input type="hidden" name="siguiente" value="{{ url_for('biblioteca.indice') }}">
+            <button class="btn btn--chico" type="submit" title="Activar y elegir una norma en la biblioteca">Evaluar</button></form>
+          <a class="btn btn--sec btn--chico" href="{{ url_for('tablero.organizacion', org_id=f.org.id) }}">Tablero</a>
+          {% if current_user.puede_evaluar %}<a class="btn btn--texto btn--chico" href="{{ url_for('evaluacion.editar_organizacion', org_id=f.org.id) }}">Editar</a>{% endif %}
+          {% if current_user.es_admin %}
+          <form class="en-linea" method="post" action="{{ url_for('evaluacion.eliminar_organizacion', org_id=f.org.id) }}" data-confirmar="¿Eliminar «{{ f.org.nombre }}» y todo su historial de evaluaciones?">{{ csrf() }}
+            <button class="btn btn--texto btn--chico" type="submit">Eliminar</button></form>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="tenue">No hay organizaciones registradas.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if current_user.puede_evaluar %}
+<section class="tarjeta" style="margin-top:1rem">
+  <h2>Registrar organización o proyecto</h2>
+  <form method="post">
+    {{ csrf() }}
+    <div class="rejilla rejilla--3">
+      <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" type="text" required minlength="3" value="{{ datos.get('nombre','') }}"></div>
+      <div class="campo"><label for="numero_personas">Tamaño del equipo (personas)</label><input id="numero_personas" name="numero_personas" type="number" min="1" max="10000" required value="{{ datos.get('numero_personas','') }}">
+        <small class="tenue">Una VSE tiene hasta 25 personas.</small></div>
+      <div class="campo"><label for="perfil_objetivo">Perfil objetivo</label>
+        <select id="perfil_objetivo" name="perfil_objetivo">{% for p in perfiles %}<option {% if p == datos.get('perfil_objetivo','Básico') %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="sector">Sector o tipo de proyecto</label><input id="sector" name="sector" type="text" value="{{ datos.get('sector','') }}"></div>
+      <div class="campo" style="grid-column: span 2"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" rows="2">{{ datos.get('descripcion','') }}</textarea></div>
+    </div>
+    <button class="btn" type="submit">Registrar y activar</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

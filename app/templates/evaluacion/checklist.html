@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado, barra, csrf %}
+{% block titulo %}Verificación {{ norma.codigo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div>
+    <p class="miga"><a href="{{ url_for('biblioteca.ficha', norma_id=norma.id) }}">{{ norma.codigo }}</a> › M4 · Lista de verificación</p>
+    <h1>{{ norma.designacion }} · {{ norma.titulo }}</h1>
+    <p><strong>{{ org.nombre }}</strong> · Evaluación #{{ evaluacion.id }}
+      ({{ 'abierta' if evaluacion.abierta else 'cerrada el ' ~ (evaluacion.fecha_cierre|fecha) }}) · iniciada el {{ evaluacion.fecha|fecha }}
+      {% if evaluacion.evaluador %}por {{ evaluacion.evaluador.nombre }}{% endif %}</p>
+  </div>
+  <div class="acciones">
+    <a class="btn btn--sec" href="{{ url_for('tablero.norma', org_id=org.id, norma_id=norma.id) }}">Tablero de la norma</a>
+    <a class="btn btn--sec" href="{{ url_for('reportes.evaluacion', eval_id=evaluacion.id) }}">PDF de la lista</a>
+    {% if editable %}
+    <form class="en-linea" method="post" action="{{ url_for('evaluacion.cerrar', eval_id=evaluacion.id) }}" data-confirmar="Al cerrar la evaluación se guarda en el historial y ya no podrá editarse. ¿Continuar?">{{ csrf() }}
+      <button class="btn" type="submit">Cerrar y guardar en el historial</button></form>
+    {% elif current_user.puede_evaluar %}
+    <form class="en-linea" method="post" action="{{ url_for('evaluacion.nueva') }}">{{ csrf() }}
+      <input type="hidden" name="org_id" value="{{ org.id }}"><input type="hidden" name="norma_id" value="{{ norma.id }}"><input type="hidden" name="copiar" value="1">
+      <button class="btn" type="submit">Nueva evaluación a partir de esta</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="checklist-cabecera" id="resumen-vivo">
+  <div class="resumen-vivo">
+    <span class="pct texto--{{ resumen.clase_estado }}" id="pct-vivo">{{ resumen.porcentaje_texto }}</span>
+    <span id="estado-vivo" class="estado estado--{{ resumen.clase_estado }}">{{ resumen.estado }}</span>
+    <div class="barra" style="flex:1;max-width:260px"><span id="barra-viva" style="width: {{ resumen.porcentaje or 0 }}%; background: var(--verde-700)"></span></div>
+    <span class="tenue" style="font-size:.88rem">
+      C <strong id="conteo-C">{{ resumen.conteo.C }}</strong> ·
+      P <strong id="conteo-P">{{ resumen.conteo.P }}</strong> ·
+      NC <strong id="conteo-NC">{{ resumen.conteo.NC }}</strong> ·
+      NA <strong id="conteo-NA">{{ resumen.conteo.NA }}</strong> ·
+      sin evaluar <strong id="conteo-sin_evaluar">{{ resumen.conteo.sin_evaluar }}</strong> de {{ resumen.conteo.total }}
+    </span>
+    <label for="filtro-items" class="sr-only">Filtrar ítems</label>
+    <select id="filtro-items" style="width:auto;margin-left:auto">
+      <option value="todos">Mostrar todos</option><option value="sin">Solo sin evaluar</option>
+      <option value="NC">Solo No cumple</option><option value="P">Solo Cumple parcialmente</option>
+      <option value="C">Solo Cumple</option><option value="NA">Solo No aplica</option>
+    </select>
+  </div>
+  <p class="tenue" style="font-size:.8rem;margin:.3rem 0 0">Cumplimiento = (C + 0,5×P) / (T − NA) × 100. Los ítems sin evaluar cuentan en T. {% if editable %}Cada cambio se guarda al instante.{% endif %}</p>
+</div>
+
+{% if not editable %}
+<p class="aviso aviso--info">{% if not evaluacion.abierta %}Evaluación cerrada: se muestra en modo de solo lectura.{% else %}Su rol ({{ current_user.rol }}) solo permite consultar.{% endif %}</p>
+{% endif %}
+{% if historial|length > 1 %}
+<p class="tenue" style="font-size:.88rem">Historial: {% for h in historial %}<a href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id, evaluacion=h.id) }}" {% if h.id == evaluacion.id %}aria-current="true" style="font-weight:700"{% endif %}>#{{ h.id }} {{ h.fecha|fecha }} ({{ h.porcentaje|pct }})</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% endif %}
+
+{% for bloque in bloques %}
+<section class="proceso">
+  <h2>{{ bloque.proceso }}</h2>
+  {% for ap in bloque.apartados %}
+  <div class="apartado">
+    <h3>{{ ap.apartado.codigo }} · {{ ap.apartado.nombre }}</h3>
+    {% if ap.apartado.descripcion %}<p class="tenue" style="font-size:.9rem">{{ ap.apartado.descripcion }}</p>{% endif %}
+    {% for fila in ap.filas %}
+      {% set it = fila.item %}{% set r = fila.respuesta %}{% set val = r.valor if r and r.valor else '' %}
+      <div class="item {% if val %}item--{{ val }}{% endif %}" id="item-{{ it.id }}" data-item="{{ it.id }}"
+           {% if editable %}data-url="{{ url_for('evaluacion.guardar_item', eval_id=evaluacion.id, item_id=it.id) }}"{% endif %}>
+        <form method="post" action="{{ url_for('evaluacion.guardar_item', eval_id=evaluacion.id, item_id=it.id) }}">
+          {{ csrf() }}
+          <div class="item__fila">
+            <div>
+              <span class="item__codigo">{{ it.codigo }}</span>{{ it.enunciado }}
+              <div class="item__meta">
+                {% if it.producto_esperado %}Evidencia esperada: <em>{{ it.producto_esperado }}</em>{% endif %}
+                {% if it.rol_responsable %} · Rol: {{ it.rol_responsable }}{% endif %}
+              </div>
+            </div>
+            <div>
+              <fieldset class="opciones">
+                <legend>Valor del ítem {{ it.codigo }}</legend>
+                {% for codigo in ['C', 'P', 'NC', 'NA'] %}
+                <label class="opcion opcion--{{ codigo }}">
+                  <input type="radio" name="valor" value="{{ codigo }}" {% if val == codigo %}checked{% endif %} {% if not editable %}disabled{% endif %}>
+                  <span>{{ ETIQUETAS_VALOR[codigo] }}</span>
+                </label>
+                {% endfor %}
+                {% if editable %}<button type="button" class="btn btn--texto btn--chico" data-limpiar title="Quitar el valor">Limpiar</button>{% endif %}
+              </fieldset>
+              <div class="estado-guardado" aria-live="polite"></div>
+            </div>
+          </div>
+          <details class="detalle" {% if val in ('NC', 'P') and not (r.accion_mejora) and editable %}open{% endif %}>
+            <summary>Observación, responsable, fecha y acción de mejora</summary>
+            <div class="detalle__cuerpo">
+              <div class="campo"><label for="resp-{{ it.id }}">Responsable</label>
+                <input id="resp-{{ it.id }}" type="text" name="responsable" data-campo="responsable" value="{{ r.responsable if r else '' }}" {% if not editable %}readonly{% endif %}></div>
+              <div class="campo"><label for="fecha-{{ it.id }}">Fecha</label>
+                <input id="fecha-{{ it.id }}" type="date" name="fecha" data-campo="fecha" value="{{ r.fecha.isoformat() if r and r.fecha else '' }}" {% if not editable %}readonly{% endif %}></div>
+              <div class="campo ancho"><label for="obs-{{ it.id }}">Observación</label>
+                <textarea id="obs-{{ it.id }}" name="observacion" data-campo="observacion" rows="2" {% if not editable %}readonly{% endif %}>{{ r.observacion if r else '' }}</textarea></div>
+              <div class="campo ancho"><label for="acc-{{ it.id }}">Acción de mejora (para brechas)</label>
+                <textarea id="acc-{{ it.id }}" name="accion_mejora" data-campo="accion_mejora" rows="2" {% if not editable %}readonly{% endif %}>{{ r.accion_mejora if r else '' }}</textarea></div>
+            </div>
+          </details>
+          {% if editable %}<noscript><button class="btn btn--chico" type="submit">Guardar ítem</button></noscript>{% endif %}
+        </form>
+
+        {% set evidencias = r.evidencias if r else [] %}
+        <details class="detalle">
+          <summary>Evidencias ({{ evidencias|length }})</summary>
+          {% if evidencias %}
+          <ul class="evidencias">
+            {% for e in evidencias %}
+            <li>
+              <span class="pastilla">{{ e.tipo }}</span>
+              <a href="{{ url_for('evaluacion.descargar_evidencia', evidencia_id=e.id) }}" {% if e.tipo == 'enlace' %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ e.nombre_original or e.ruta|truncate(60, True, '…') }}</a>
+              {% if e.descripcion %}<span class="tenue">— {{ e.descripcion }}</span>{% endif %}
+              {% if editable %}
+              <form class="en-linea" method="post" action="{{ url_for('evaluacion.eliminar_evidencia', evidencia_id=e.id) }}" data-confirmar="¿Eliminar esta evidencia?">{{ csrf() }}
+                <button class="btn btn--texto btn--chico" type="submit">Eliminar</button></form>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}<p class="tenue" style="font-size:.85rem">Sin evidencias adjuntas.</p>{% endif %}
+          {% if editable %}
+          <form class="evidencia-form" method="post" enctype="multipart/form-data" action="{{ url_for('evaluacion.agregar_evidencia', eval_id=evaluacion.id, item_id=it.id) }}">
+            {{ csrf() }}
+            <div><label for="tipo-{{ it.id }}">Tipo</label><select id="tipo-{{ it.id }}" name="tipo"><option value="archivo">Archivo</option><option value="enlace">Enlace</option></select></div>
+            <div data-para="archivo"><label for="arch-{{ it.id }}">Archivo (máx. 10 MB)</label><input id="arch-{{ it.id }}" type="file" name="archivo"></div>
+            <div data-para="enlace" hidden><label for="url-{{ it.id }}">URL</label><input id="url-{{ it.id }}" type="url" name="url" placeholder="https://"></div>
+            <div><label for="desc-{{ it.id }}">Descripción</label><input id="desc-{{ it.id }}" type="text" name="descripcion" maxlength="500"></div>
+            <div><button class="btn btn--chico" type="submit">Adjuntar</button></div>
+          </form>
+          {% endif %}
+        </details>
+      </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Editar organización{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('evaluacion.organizaciones') }}">Organizaciones</a> › Editar</p>
+<section class="tarjeta" style="max-width:860px">
+  <h1>Editar organización</h1>
+  <form method="post">
+    {{ csrf() }}
+    <div class="rejilla rejilla--2">
+      <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" type="text" required value="{{ org.nombre }}"></div>
+      <div class="campo"><label for="numero_personas">Tamaño del equipo</label><input id="numero_personas" name="numero_personas" type="number" min="1" required value="{{ org.numero_personas }}"></div>
+      <div class="campo"><label for="perfil_objetivo">Perfil objetivo</label>
+        <select id="perfil_objetivo" name="perfil_objetivo">{% for p in perfiles %}<option {% if p == org.perfil_objetivo %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="sector">Sector</label><input id="sector" name="sector" type="text" value="{{ org.sector }}"></div>
+    </div>
+    <div class="campo"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion">{{ org.descripcion }}</textarea></div>
+    <div class="acciones"><button class="btn" type="submit">Guardar</button><a class="btn btn--sec" href="{{ url_for('evaluacion.organizaciones') }}">Cancelar</a></div>
+  </form>
+</section>
+{% endblock %}
