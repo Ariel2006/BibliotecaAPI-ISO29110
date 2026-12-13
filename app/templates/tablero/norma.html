@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado, barra, csrf %}
+{% block titulo %}Tablero {{ norma.codigo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div>
+    <p class="miga"><a href="{{ url_for('tablero.general') }}">M5 · Tablero</a> › <a href="{{ url_for('tablero.organizacion', org_id=org.id) }}">{{ org.nombre }}</a> › {{ norma.codigo }}</p>
+    <h1>{{ norma.designacion }} · {{ norma.titulo }}</h1>
+    <p>Evaluación vigente #{{ evaluacion.id }} del {{ evaluacion.fecha|fecha }} ({{ 'abierta' if evaluacion.abierta else 'cerrada' }}){% if evaluacion.evaluador %} · {{ evaluacion.evaluador.nombre }}{% endif %}</p>
+  </div>
+  <div class="acciones">
+    <a class="btn" href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id) }}">{{ 'Ir a la lista de verificación' }}</a>
+    <a class="btn btn--sec" href="{{ url_for('reportes.evaluacion', eval_id=evaluacion.id) }}">PDF de la lista</a>
+    {% if current_user.puede_evaluar and not evaluacion.abierta %}
+    <form class="en-linea" method="post" action="{{ url_for('evaluacion.nueva') }}">{{ csrf() }}
+      <input type="hidden" name="org_id" value="{{ org.id }}"><input type="hidden" name="norma_id" value="{{ norma.id }}"><input type="hidden" name="copiar" value="1">
+      <button class="btn btn--sec" type="submit">Nueva evaluación</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi__valor texto--{{ resumen.clase_estado }}">{{ resumen.porcentaje_texto }}</div><div class="kpi__etiqueta">Cumplimiento</div>{{ barra(resumen.porcentaje, resumen.estado) }}</div>
+  <div class="kpi"><div class="kpi__valor" style="font-size:1.2rem;padding:.35rem 0">{{ estado(resumen.estado) }}</div><div class="kpi__etiqueta">{{ resumen.interpretacion }}</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ resumen.conteo.evaluados }}/{{ resumen.conteo.total }}</div><div class="kpi__etiqueta">Ítems evaluados</div></div>
+  <div class="kpi"><div class="kpi__valor texto--en-inicio">{{ resumen.brechas|length }}</div><div class="kpi__etiqueta">Brechas</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ resumen.items_sin_evidencia|length }}</div><div class="kpi__etiqueta">«Cumple» sin evidencia</div></div>
+</div>
+
+<div class="rejilla rejilla--2">
+  <section class="tarjeta">
+    <h2>Avance por actividad</h2>
+    <div class="grafico"><canvas data-grafico="barras" data-fuente="datos-norma" data-ruta="apartados" role="img" aria-label="Porcentaje de cumplimiento por actividad"></canvas></div>
+  </section>
+  <section class="tarjeta">
+    <h2>Evolución en el tiempo</h2>
+    {% if historial|length > 1 %}
+    <div class="grafico"><canvas data-grafico="linea" data-fuente="datos-norma" data-ruta="historial" role="img" aria-label="Evolución del porcentaje de cumplimiento"></canvas></div>
+    {% else %}<p class="tenue">Aún hay una sola evaluación. Al cerrarla e iniciar otra se podrá comparar el avance (RF-14).</p>{% endif %}
+  </section>
+</div>
+
+<section class="tarjeta">
+  <h2>Resultado por proceso y actividad</h2>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Proceso / actividad</th><th>Cumplimiento</th><th>Estado</th><th class="num">C</th><th class="num">P</th><th class="num">NC</th><th class="num">NA</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for pr in resumen.por_proceso %}
+      <tr style="background:var(--verde-50)"><td><strong>{{ pr.nombre }}</strong></td><td><strong>{{ pr.porcentaje_texto }}</strong></td><td>{{ estado(pr.estado) }}</td>
+        <td class="num">{{ pr.conteo.C }}</td><td class="num">{{ pr.conteo.P }}</td><td class="num">{{ pr.conteo.NC }}</td><td class="num">{{ pr.conteo.NA }}</td><td class="num">{{ pr.conteo.total }}</td></tr>
+      {% for ap in resumen.por_apartado if ap.proceso == pr.nombre %}
+      <tr><td style="padding-left:1.4rem">{{ ap.codigo }} · {{ ap.nombre }}</td><td style="min-width:140px">{{ ap.porcentaje_texto }}{{ barra(ap.porcentaje, ap.estado) }}</td><td>{{ estado(ap.estado) }}</td>
+        <td class="num">{{ ap.conteo.C }}</td><td class="num">{{ ap.conteo.P }}</td><td class="num">{{ ap.conteo.NC }}</td><td class="num">{{ ap.conteo.NA }}</td><td class="num">{{ ap.conteo.total }}</td></tr>
+      {% endfor %}
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section class="tarjeta">
+  <h2>Brechas pendientes ({{ resumen.brechas|length }})</h2>
+  {% if resumen.brechas %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Ítem</th><th>Requisito</th><th>Valor</th><th>Observación</th><th>Acción de mejora</th><th>Responsable</th></tr></thead>
+    <tbody>{% for b in resumen.brechas %}
+      <tr><td><a href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id) }}#item-{{ b.item.id }}"><strong>{{ b.item.codigo }}</strong></a></td>
+        <td>{{ b.item.enunciado }}</td><td>{{ b.respuesta.valor|etiqueta_valor }}</td><td>{{ b.respuesta.observacion or '—' }}</td>
+        <td>{{ b.respuesta.accion_mejora or '—' }}</td><td>{{ b.respuesta.responsable or '—' }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="tenue">Sin brechas.</p>{% endif %}
+</section>
+
+<section class="tarjeta">
+  <h2>Historial de evaluaciones</h2>
+  <div class="tabla-env"><table>
+    <thead><tr><th>#</th><th>Iniciada</th><th>Cerrada</th><th>Evaluador</th><th>Cumplimiento</th><th>Estado</th><th></th></tr></thead>
+    <tbody>{% for e in evaluaciones|reverse %}{% set h = serie_por_id[e.id] %}
+      <tr><td>{{ e.id }}</td><td>{{ e.fecha|fecha }}</td>
+        <td>{{ 'abierta' if e.abierta else (e.fecha_cierre|fecha) }}</td>
+        <td>{{ e.evaluador.nombre if e.evaluador else '—' }}</td>
+        <td>{{ h.porcentaje|pct }}</td><td>{{ estado(h.estado) }}</td>
+        <td><a href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id, evaluacion=e.id) }}">Ver</a> · <a href="{{ url_for('reportes.evaluacion', eval_id=e.id) }}">PDF</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+<script type="application/json" id="datos-norma">{{ datos_grafico|tojson }}</script>
+{% endblock %}

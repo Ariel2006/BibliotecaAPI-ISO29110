@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado, barra, leyenda_estados %}
+{% block titulo %}Tablero · {{ org.nombre }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div>
+    <p class="miga"><a href="{{ url_for('tablero.general') }}">M5 · Tablero</a> › {{ org.nombre }}</p>
+    <h1>{{ org.nombre }}</h1>
+    <p>{{ org.numero_personas }} personas · perfil objetivo {{ org.perfil_objetivo }}{% if org.sector %} · {{ org.sector }}{% endif %}</p>
+  </div>
+  <div class="acciones">
+    <a class="btn btn--sec" href="{{ url_for('reportes.organizacion', org_id=org.id, formato='pdf') }}">Exportar PDF</a>
+    <a class="btn btn--sec" href="{{ url_for('reportes.organizacion', org_id=org.id, formato='xlsx') }}">Exportar hoja de cálculo</a>
+    <a class="btn" href="{{ url_for('biblioteca.indice') }}">Evaluar otra norma</a>
+  </div>
+</div>
+
+{% set g = resumen.global %}
+<div class="kpis">
+  <div class="kpi"><div class="kpi__valor texto--{{ g.clase_estado }}">{{ g.porcentaje_texto }}</div><div class="kpi__etiqueta">Cumplimiento global</div>{{ barra(g.porcentaje, g.estado) }}</div>
+  <div class="kpi"><div class="kpi__valor" style="font-size:1.2rem;padding:.35rem 0">{{ estado(g.estado) }}</div><div class="kpi__etiqueta">Estado global</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ resumen.filas|length }}</div><div class="kpi__etiqueta">Normas evaluadas</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ resumen.normas_conformes }}</div><div class="kpi__etiqueta">Normas conformes</div></div>
+  <div class="kpi"><div class="kpi__valor texto--en-inicio">{{ resumen.total_brechas }}</div><div class="kpi__etiqueta">Brechas pendientes</div></div>
+</div>
+
+{% if resumen.filas %}
+<div class="rejilla rejilla--2">
+  <section class="tarjeta">
+    <h2>Cumplimiento por norma</h2>
+    <div class="grafico"><canvas data-grafico="barras-h" data-fuente="datos-tablero" data-ruta="barras" role="img" aria-label="Gráfico de barras del porcentaje de cumplimiento de cada norma"></canvas></div>
+    {{ leyenda_estados() }}
+  </section>
+  <section class="tarjeta">
+    <h2>Distribución de respuestas</h2>
+    <div class="grafico"><canvas data-grafico="dona" data-fuente="datos-tablero" data-ruta="distribucion" role="img" aria-label="Gráfico circular de la distribución de respuestas"></canvas></div>
+  </section>
+</div>
+
+<section class="tarjeta">
+  <h2>Estado de aplicación por norma</h2>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Norma</th><th>Cumplimiento</th><th>Estado</th><th class="num">C</th><th class="num">P</th><th class="num">NC</th><th class="num">NA</th><th class="num">Sin evaluar</th><th>Evaluación vigente</th><th class="num">Historial</th><th></th></tr></thead>
+    <tbody>
+    {% for f in resumen.filas %}
+      {% set r = f.resultado %}
+      <tr>
+        <td><a href="{{ url_for('tablero.norma', org_id=org.id, norma_id=f.norma.id) }}"><strong>{{ f.norma.codigo }}</strong></a><br><small class="tenue">{{ f.norma.titulo }}</small></td>
+        <td style="min-width:140px"><strong>{{ r.porcentaje_texto }}</strong>{{ barra(r.porcentaje, r.estado) }}</td>
+        <td>{{ estado(r.estado) }}</td>
+        <td class="num">{{ r.conteo.C }}</td><td class="num">{{ r.conteo.P }}</td><td class="num">{{ r.conteo.NC }}</td><td class="num">{{ r.conteo.NA }}</td><td class="num">{{ r.conteo.sin_evaluar }}</td>
+        <td>#{{ f.evaluacion.id }} · {{ f.evaluacion.fecha|fecha }}<br><small class="tenue">{{ 'abierta' if f.evaluacion.abierta else 'cerrada' }}</small></td>
+        <td class="num">{{ f.n_evaluaciones }}</td>
+        <td><a class="btn btn--sec btn--chico" href="{{ url_for('evaluacion.evaluar', norma_id=f.norma.id, org=org.id) }}">{{ 'Continuar' if current_user.puede_evaluar else 'Ver' }}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="tenue" style="font-size:.82rem;margin-top:.5rem">El cumplimiento global aplica la fórmula (C + 0,5×P) / (T − NA) × 100 sobre la suma de ítems de todas las normas evaluadas. Los rangos de estado son una convención académica; no sustituyen el dictamen de un organismo certificador acreditado.</p>
+</section>
+
+<section class="tarjeta">
+  <h2>Brechas pendientes (No cumple y Cumple parcialmente)</h2>
+  {% set hay = namespace(v=false) %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Norma</th><th>Ítem</th><th>Requisito</th><th>Valor</th><th>Acción de mejora</th><th>Responsable</th></tr></thead>
+    <tbody>
+    {% for f in resumen.filas %}{% for b in f.resultado.brechas %}{% set hay.v = true %}
+      <tr><td>{{ f.norma.codigo }}</td>
+        <td><a href="{{ url_for('evaluacion.evaluar', norma_id=f.norma.id, org=org.id) }}#item-{{ b.item.id }}"><strong>{{ b.item.codigo }}</strong></a></td>
+        <td>{{ b.item.enunciado }}</td>
+        <td>{{ estado('En inicio') if b.respuesta.valor == 'NC' else estado('En progreso') }}<br><small>{{ b.respuesta.valor|etiqueta_valor }}</small></td>
+        <td>{{ b.respuesta.accion_mejora or '—' }}</td><td>{{ b.respuesta.responsable or '—' }}</td></tr>
+    {% endfor %}{% endfor %}
+    {% if not hay.v %}<tr><td colspan="6" class="tenue">No hay brechas pendientes.</td></tr>{% endif %}
+    </tbody>
+  </table></div>
+</section>
+{% else %}
+<section class="tarjeta"><p>Esta organización todavía no tiene evaluaciones. Abra la ficha de una norma en la <a href="{{ url_for('biblioteca.indice') }}">biblioteca</a> y pulse «Evaluar esta norma».</p></section>
+{% endif %}
+
+{% if pendientes %}
+<section class="tarjeta">
+  <h2>Normas aún no evaluadas ({{ pendientes|length }})</h2>
+  <div class="etiquetas">{% for n in pendientes %}<a class="etiqueta" href="{{ url_for('biblioteca.ficha', norma_id=n.id) }}">{{ n.codigo }} · {{ n.titulo }}</a>{% endfor %}</div>
+</section>
+{% endif %}
+<script type="application/json" id="datos-tablero">{{ datos_grafico|tojson }}</script>
+{% endblock %}

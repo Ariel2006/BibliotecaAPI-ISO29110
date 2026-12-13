@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div>
+    <h1>Hola, {{ current_user.nombre.split(' ')[0] }}</h1>
+    <p>Consulte la familia ISO/IEC 29110, evalúe su aplicación y siga el avance de cada organización.</p>
+  </div>
+  <div class="acciones">
+    <a class="btn btn--sec" href="{{ url_for('biblioteca.indice') }}">Abrir la biblioteca</a>
+    <a class="btn" href="{{ url_for('evaluacion.organizaciones') }}">Evaluar una organización</a>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi__valor">{{ estadisticas.normas }}</div><div class="kpi__etiqueta">Partes cargadas</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ estadisticas.items }}</div><div class="kpi__etiqueta">Ítems de verificación</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ estadisticas.organizaciones }}</div><div class="kpi__etiqueta">Organizaciones</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ estadisticas.evaluaciones }}</div><div class="kpi__etiqueta">Evaluaciones registradas</div></div>
+</div>
+
+<div class="rejilla rejilla--2">
+  <section class="tarjeta">
+    <h2>Cómo usar el sistema</h2>
+    <ol>
+      <li><strong>Conozca la familia</strong> en la <a href="{{ url_for('biblioteca.indice') }}">biblioteca</a> o el <a href="{{ url_for('biblioteca.mapa') }}">mapa</a>: cada parte tiene su ficha y el botón para consultar el documento oficial.</li>
+      <li><strong>Registre la organización</strong> o proyecto en <a href="{{ url_for('evaluacion.organizaciones') }}">Verificación</a> y déjela como activa.</li>
+      <li><strong>Desde la ficha de una norma</strong> pulse «Evaluar esta norma» y marque cada ítem como Cumple, Cumple parcialmente, No cumple o No aplica.</li>
+      <li><strong>Revise el tablero</strong> y exporte el <a href="{{ url_for('reportes.indice') }}">reporte</a> en PDF u hoja de cálculo.</li>
+      {% if config.SOFTQUALITY_ACTIVO %}
+      <li><strong>Gestione la calidad de sus proyectos</strong> en <a href="{{ url_for('softquality.indice') }}">SoftQuality</a>: requisitos, tareas, pruebas, defectos y evidencias que alimentan la lista del Perfil Básico.</li>
+      {% endif %}
+    </ol>
+  </section>
+  <section class="tarjeta">
+    <h2>Evaluaciones recientes</h2>
+    {% if recientes %}
+    <div class="tabla-env"><table>
+      <thead><tr><th>Organización</th><th>Norma</th><th class="num">%</th><th>Estado</th></tr></thead>
+      <tbody>
+      {% for e in recientes %}
+        <tr>
+          <td><a href="{{ url_for('tablero.organizacion', org_id=e.organizacion_id) }}">{{ e.organizacion.nombre|truncate(38, True, '…') }}</a></td>
+          <td><a href="{{ url_for('tablero.norma', org_id=e.organizacion_id, norma_id=e.norma_id) }}">{{ e.norma.codigo }}</a></td>
+          <td class="num">{{ e.porcentaje|pct }}</td>
+          <td>{{ estado(e.estado) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="tenue">Todavía no hay evaluaciones.</p>{% endif %}
+  </section>
+</div>
+
+{% if familia %}
+<section class="tarjeta">
+  <h2>{{ familia.codigo }} · {{ familia.nombre }}</h2>
+  <div class="rejilla rejilla--4">
+    {% for cap in capitulos %}
+    <div>
+      <h3>{{ cap.numero }}. {{ cap.grupo.nombre if cap.grupo else 'Otros' }}</h3>
+      <ul>{% for n in cap.normas %}<li><a href="{{ url_for('biblioteca.ficha', norma_id=n.id) }}">{{ n.codigo }}</a> <span class="tenue">{{ n.titulo }}</span></li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
