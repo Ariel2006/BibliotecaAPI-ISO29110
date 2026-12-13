@@ -1,0 +1,40 @@
+digraph modelo_er_softquality {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=11, nodesep=0.3, ranksep=0.55, bgcolor="white", pad=0.3,
+         label="Modelo de datos del módulo M8 SoftQuality (tablas sq_*)", labelloc=t, fontcolor="#0f3d22"];
+  node  [shape=plain, fontname="Helvetica", fontsize=9.5];
+  edge  [color="#5b6470", arrowsize=0.7, fontname="Helvetica", fontsize=8.5, fontcolor="#3e4856"];
+
+  org [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#5b6470">
+    <tr><td bgcolor="#eef1f4"><b>organizacion</b> (núcleo)</td></tr><tr><td align="left">id PK · nombre · numero_personas</td></tr></table>>];
+  item [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#5b6470">
+    <tr><td bgcolor="#eef1f4"><b>item_verificacion</b> (núcleo)</td></tr><tr><td align="left">id PK · codigo (GP.1.11…) · producto_esperado</td></tr></table>>];
+  proy [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#2471a3">
+    <tr><td bgcolor="#dbe9f5"><b>sq_proyecto</b></td></tr>
+    <tr><td align="left">id PK<br align="left"/>organizacion_id FK<br align="left"/>codigo (PRY-001) · nombre<br align="left"/>cliente · responsable · estado<br align="left"/>fecha_inicio · fecha_fin_plan · fecha_fin_real<br align="left"/>objetivo · descripcion</td></tr></table>>];
+  req [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#2471a3">
+    <tr><td bgcolor="#dbe9f5"><b>sq_requisito</b></td></tr>
+    <tr><td align="left">id PK · proyecto_id FK<br align="left"/>codigo (RF-01 / RNF-01) · tipo<br align="left"/>titulo · descripcion<br align="left"/>criterio_aceptacion<br align="left"/>prioridad · estado · origen</td></tr></table>>];
+  tar [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#2471a3">
+    <tr><td bgcolor="#dbe9f5"><b>sq_tarea</b></td></tr>
+    <tr><td align="left">id PK · proyecto_id FK · requisito_id FK?<br align="left"/>codigo (T-001) · titulo<br align="left"/>actividad (GP.1 … IS.6) · responsable<br align="left"/>estado · fecha_inicio · fecha_limite · fecha_fin<br align="left"/>horas_estimadas · horas_reales</td></tr></table>>];
+  caso [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#2471a3">
+    <tr><td bgcolor="#dbe9f5"><b>sq_caso_prueba</b></td></tr>
+    <tr><td align="left">id PK · proyecto_id FK · requisito_id FK?<br align="left"/>codigo (CP-001) · titulo · tipo · prioridad<br align="left"/>precondiciones · pasos · resultado_esperado</td></tr></table>>];
+  eje [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#2471a3">
+    <tr><td bgcolor="#dbe9f5"><b>sq_ejecucion_prueba</b></td></tr>
+    <tr><td align="left">id PK · caso_id FK<br align="left"/>fecha · resultado (Aprobado/Fallido/Bloqueado)<br align="left"/>resultado_obtenido · ejecutor · version</td></tr></table>>];
+  def [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#2471a3">
+    <tr><td bgcolor="#dbe9f5"><b>sq_defecto</b></td></tr>
+    <tr><td align="left">id PK · proyecto_id FK<br align="left"/>caso_id FK? · requisito_id FK?<br align="left"/>codigo (DEF-001) · titulo · severidad · estado<br align="left"/>responsable · fecha_reporte · fecha_cierre · solucion</td></tr></table>>];
+  evi [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#2471a3">
+    <tr><td bgcolor="#dbe9f5"><b>sq_evidencia</b></td></tr>
+    <tr><td align="left">id PK · proyecto_id FK · item_id FK?<br align="left"/>tipo (archivo/enlace) · ruta · nombre_original<br align="left"/>producto · descripcion · enviada_en</td></tr></table>>];
+
+  org -> proy [label="1 : N"];
+  proy -> req [label="1 : N"]; proy -> tar [label="1 : N"]; proy -> caso [label="1 : N"];
+  proy -> def [label="1 : N"]; proy -> evi [label="1 : N"];
+  req -> tar [label="0..1 : N", style=dashed]; req -> caso [label="0..1 : N", style=dashed];
+  req -> def [label="0..1 : N", style=dashed];
+  caso -> eje [label="1 : N"]; caso -> def [label="0..1 : N", style=dashed];
+  item -> evi [label="0..1 : N", style=dashed];
+}

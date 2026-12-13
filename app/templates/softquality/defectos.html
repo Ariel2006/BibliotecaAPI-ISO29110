@@ -1,0 +1,42 @@
+{% extends "softquality/_proyecto.html" %}
+{% from "softquality/_macros_sq.html" import pastilla, pct, boton_nuevo, acciones_fila with context %}
+{% block titulo %}{{ proyecto.codigo }} · Defectos{% endblock %}
+{% block sq_contenido %}
+{% set d = m.defectos %}
+<div class="kpis kpis--compactos">
+  <div class="kpi"><div class="kpi__valor {% if d.abiertos %}texto--en-inicio{% endif %}">{{ d.abiertos }}</div><div class="kpi__etiqueta">Abiertos</div></div>
+  <div class="kpi"><div class="kpi__valor {% if d.criticos_altos %}texto--en-inicio{% endif %}">{{ d.criticos_altos }}</div><div class="kpi__etiqueta">Críticos o altos abiertos</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ pct(d.cierre_pct) }}</div><div class="kpi__etiqueta">Resueltos</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ d.densidad|horas }}</div><div class="kpi__etiqueta">Defectos por requisito</div></div>
+</div>
+<section class="tarjeta">
+  <div class="cabecera-seccion">
+    <h2>Registro de defectos</h2>
+    <div class="acciones">
+      <form method="get" class="filtro"><label for="estado">Estado</label>
+        <select id="estado" name="estado" data-autoenviar><option value="">Todos</option><option value="abiertos" {% if filtro == 'abiertos' %}selected{% endif %}>Solo abiertos</option>{% for e in estados %}<option {% if e == filtro %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+        <noscript><button class="btn btn--sec btn--chico">Filtrar</button></noscript></form>
+      {{ boton_nuevo('defectos', proyecto, 'Nuevo defecto') }}
+    </div>
+  </div>
+  {% if defectos %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Defecto</th><th>Severidad</th><th>Estado</th><th>Origen</th><th>Responsable</th><th>Reporte</th><th>Cierre</th><th></th></tr></thead>
+    <tbody>
+    {% for x in defectos %}
+      <tr>
+        <td><strong>{{ x.codigo }}</strong> · {{ x.titulo }}{% if x.solucion %}<br><small class="tenue"><strong>Solución:</strong> {{ x.solucion|truncate(140) }}</small>{% endif %}</td>
+        <td>{{ pastilla(x.severidad, 'severidad') }}</td>
+        <td>{{ pastilla(x.estado, 'defecto') }}</td>
+        <td>{% if x.caso %}<a href="{{ url_for('softquality.caso', caso_id=x.caso.id) }}">{{ x.caso.codigo }}</a>{% endif %}{% if x.caso and x.requisito %} · {% endif %}{{ x.requisito.codigo if x.requisito else '' }}{% if not x.caso and not x.requisito %}—{% endif %}</td>
+        <td>{{ x.responsable or '—' }}</td>
+        <td>{{ x.fecha_reporte|fecha }}</td><td>{{ x.fecha_cierre|fecha }}</td>
+        <td>{{ acciones_fila('defectos', x, proyecto) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p>No hay defectos{% if filtro %} con ese filtro{% endif %}.</p>{% endif %}
+  <p class="tenue nota">Flujo: Abierto → En corrección → Corregido → Verificado → Cerrado (o Rechazado si no es un defecto). Para verificar o cerrar hay que indicar la solución.</p>
+</section>
+{% endblock %}

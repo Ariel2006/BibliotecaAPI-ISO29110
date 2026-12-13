@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "softquality/_macros_sq.html" import pastilla, pct with context %}
+{% from "_macros.html" import barra %}
+{% block titulo %}M8 SoftQuality{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div>
+    <p class="miga">M8 · SoftQuality</p>
+    <h1>SoftQuality: gestión de calidad de proyectos</h1>
+    <p>Proyectos, requisitos, tareas, pruebas, defectos y evidencias de las organizaciones, con los productos del Perfil Básico de ISO/IEC 29110-5-1-2.</p>
+  </div>
+  <div class="acciones">
+    {% if current_user.puede_evaluar %}<a class="btn" href="{{ url_for('softquality.proyecto_form', org=org_id) }}">Nuevo proyecto</a>{% endif %}
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi__valor">{{ totales.proyectos }}</div><div class="kpi__etiqueta">Proyectos</div></div>
+  <div class="kpi"><div class="kpi__valor texto--conforme">{{ totales.listos }}</div><div class="kpi__etiqueta">Listos para entregar</div></div>
+  <div class="kpi"><div class="kpi__valor texto--en-inicio">{{ totales.riesgo }}</div><div class="kpi__etiqueta">En riesgo</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ totales.casos }}</div><div class="kpi__etiqueta">Casos de prueba</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ totales.defectos }}</div><div class="kpi__etiqueta">Defectos abiertos</div></div>
+</div>
+
+<section class="tarjeta">
+  <div class="cabecera-seccion">
+    <h2>Proyectos</h2>
+    <form method="get" class="filtro">
+      <label for="org">Organización</label>
+      <select id="org" name="org" data-autoenviar>
+        <option value="">Todas</option>
+        {% for o in organizaciones %}<option value="{{ o.id }}" {% if o.id == org_id %}selected{% endif %}>{{ o.nombre|truncate(60, True, '…') }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn btn--sec btn--chico" type="submit">Filtrar</button></noscript>
+    </form>
+  </div>
+  {% if filas %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Proyecto</th><th>Organización</th><th>Estado</th><th>Calidad</th><th class="num">Cobertura</th><th class="num">Aprobación</th><th class="num">Defectos abiertos</th><th style="min-width:130px">Avance del plan</th></tr></thead>
+    <tbody>
+    {% for f in filas %}{% set p = f.proyecto %}{% set m = f.m %}
+      <tr>
+        <td><a href="{{ url_for('softquality.proyecto', proyecto_id=p.id) }}"><strong>{{ p.codigo }}</strong> · {{ p.nombre }}</a>{% if p.cliente %}<br><small class="tenue">Cliente: {{ p.cliente }}</small>{% endif %}</td>
+        <td><small>{{ p.organizacion.nombre }}</small></td>
+        <td>{{ pastilla(p.estado, 'proyecto') }}</td>
+        <td>{{ pastilla(m.estado_calidad, 'calidad') }}</td>
+        <td class="num">{{ pct(m.pruebas.cobertura_pct) }}</td>
+        <td class="num">{{ pct(m.pruebas.aprobacion_pct) }}</td>
+        <td class="num">{{ m.defectos.abiertos }}{% if m.defectos.criticos_altos %} <small class="texto--en-inicio">({{ m.defectos.criticos_altos }} crít./altos)</small>{% endif %}</td>
+        <td>{{ pct(m.cronograma.avance_pct) }}{{ barra(m.cronograma.avance_pct, 'Casi conforme') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <p>Todavía no hay proyectos{% if org_id %} para esta organización{% endif %}. {% if current_user.puede_evaluar %}Cree el primero con «Nuevo proyecto».{% endif %}</p>
+  {% endif %}
+</section>
+
+<section class="tarjeta">
+  <h2>Cómo se relaciona con ISO/IEC 29110</h2>
+  <div class="rejilla rejilla--3 relacion-29110">
+    <div><h3>Gestión del Proyecto (GP)</h3><p>Cada tarea del plan se liga a una actividad GP.1–GP.4; el tablero muestra el avance real frente al tiempo y la desviación de esfuerzo (registro de estado del progreso).</p></div>
+    <div><h3>Implementación de Software (IS)</h3><p>Requisitos con criterio de aceptación (IS.2), casos y resultados de prueba (IS.5), registro de defectos y criterios de salida para la entrega (IS.6).</p></div>
+    <div><h3>Lista de verificación (M4)</h3><p>Las evidencias del proyecto se ligan a un ítem del Perfil Básico y se envían con un clic a la evaluación abierta de la organización.</p></div>
+  </div>
+</section>
+{% endblock %}

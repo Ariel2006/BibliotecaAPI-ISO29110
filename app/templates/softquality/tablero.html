@@ -1,0 +1,81 @@
+{% extends "softquality/_proyecto.html" %}
+{% from "softquality/_macros_sq.html" import pastilla, pct with context %}
+{% from "_macros.html" import barra %}
+{% block titulo %}{{ proyecto.codigo }} · Tablero de calidad{% endblock %}
+{% block sq_contenido %}
+{% set r = m.requisitos %}{% set p = m.pruebas %}{% set d = m.defectos %}{% set t = m.tareas %}{% set c = m.cronograma %}
+<div class="estado-calidad estado-calidad--{{ m.estado_calidad|sq('calidad') }}" role="status">
+  <div><span class="estado-calidad__etiqueta">Estado de calidad</span><strong>{{ m.estado_calidad }}</strong></div>
+  <p>{% if m.estado_calidad == 'Listo para entregar' %}Se cumplen todos los criterios de salida: el producto puede pasar a la entrega (IS.6).
+     {% elif m.estado_calidad == 'En riesgo' %}Hay defectos graves abiertos, tareas atrasadas o una tasa de aprobación menor al 70 %.
+     {% elif m.estado_calidad == 'Sin datos' %}Registre los requisitos del proyecto para empezar a medir su calidad.
+     {% else %}El proyecto avanza sin alertas graves, pero aún no cumple todos los criterios de salida.{% endif %}</p>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi__valor">{{ pct(p.cobertura_pct) }}</div><div class="kpi__etiqueta">Cobertura de requisitos</div>{{ barra(p.cobertura_pct, 'Conforme' if p.cobertura_pct == 100 else 'En progreso') }}</div>
+  <div class="kpi"><div class="kpi__valor">{{ pct(p.aprobacion_pct) }}</div><div class="kpi__etiqueta">Aprobación de pruebas</div>{{ barra(p.aprobacion_pct, 'Conforme' if p.aprobacion_pct == 100 else ('En inicio' if p.aprobacion_pct is not none and p.aprobacion_pct < 70 else 'En progreso')) }}</div>
+  <div class="kpi"><div class="kpi__valor {% if d.criticos_altos %}texto--en-inicio{% endif %}">{{ d.abiertos }}</div><div class="kpi__etiqueta">Defectos abiertos ({{ d.criticos_altos }} críticos/altos)</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ pct(r.verificados_pct) }}</div><div class="kpi__etiqueta">Requisitos verificados</div>{{ barra(r.verificados_pct, 'Conforme') }}</div>
+  <div class="kpi"><div class="kpi__valor">{{ pct(c.avance_pct) }}</div><div class="kpi__etiqueta">Avance del plan{% if c.tiempo_pct is not none %} · tiempo {{ pct(c.tiempo_pct) }}{% endif %}</div>{{ barra(c.avance_pct, 'Casi conforme') }}</div>
+</div>
+
+{% if m.alertas %}
+<section class="tarjeta alertas-sq" aria-labelledby="t-alertas">
+  <h2 id="t-alertas">Alertas</h2>
+  <ul>{% for a in m.alertas %}<li>{{ a }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<div class="rejilla rejilla--dos">
+  <section class="tarjeta">
+    <h2>Criterios de salida para la entrega</h2>
+    <ul class="criterios">
+      {% for k in m.criterios %}
+      <li class="criterio criterio--{{ 'si' if k.cumple else 'no' }}"><span class="criterio__icono" aria-hidden="true">{{ '✓' if k.cumple else '✗' }}</span>
+        <div><strong>{{ k.nombre }}</strong><span class="sr-only">: {{ 'cumple' if k.cumple else 'no cumple' }}</span><br><small>{{ k.detalle }}</small></div></li>
+      {% endfor %}
+    </ul>
+    <p class="tenue nota">Derivados de las tareas IS.5 e IS.6 del Perfil Básico. No sustituyen la aceptación formal del cliente.</p>
+  </section>
+  <section class="tarjeta">
+    <h2>Resultados de prueba (último resultado de cada caso)</h2>
+    <div class="grafico"><canvas data-grafico="dona" data-fuente="datos-sq" data-ruta="pruebas" role="img" aria-label="Gráfico circular: {% for k, v in p.por_resultado.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}"></canvas></div>
+    <p class="tenue nota">{{ p.ejecutados }} de {{ p.total }} casos ejecutados · {{ p.ejecuciones }} ejecuciones registradas.</p>
+  </section>
+  <section class="tarjeta">
+    <h2>Requisitos por estado</h2>
+    <div class="grafico"><canvas data-grafico="dona" data-fuente="datos-sq" data-ruta="requisitos" role="img" aria-label="Gráfico circular: {% for k, v in r.por_estado.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}"></canvas></div>
+  </section>
+  <section class="tarjeta">
+    <h2>Defectos abiertos por severidad</h2>
+    <div class="grafico grafico--bajo"><canvas data-grafico="conteo" data-fuente="datos-sq" data-ruta="defectos" role="img" aria-label="Gráfico de barras: {% for k, v in d.abiertos_por_severidad.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}"></canvas></div>
+    <p class="tenue nota">Densidad: {{ d.densidad|horas }} defectos por requisito · resueltos {{ pct(d.cierre_pct) }}{% if d.dias_promedio_cierre is not none %} · cierre medio {{ d.dias_promedio_cierre|horas }} días{% endif %}.</p>
+  </section>
+</div>
+
+<section class="tarjeta">
+  <h2>Tareas por actividad del Perfil Básico</h2>
+  <div class="grafico"><canvas data-grafico="apiladas" data-fuente="datos-sq" data-ruta="actividades" role="img" aria-label="Gráfico de barras apiladas con las tareas completadas y pendientes de cada actividad GP e IS"></canvas></div>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Actividad</th><th>Proceso</th><th class="num">Tareas</th><th class="num">Completadas</th><th></th></tr></thead>
+    <tbody>
+    {% for a in t.por_actividad %}
+      <tr><td><strong>{{ a.codigo }}</strong> · {{ a.nombre }}</td><td><small>{{ a.proceso }}</small></td><td class="num">{{ a.total }}</td><td class="num">{{ a.completadas }}</td>
+        <td>{% if a.total %}<a href="{{ url_for('softquality.tareas', proyecto_id=proyecto.id, actividad=a.codigo) }}">Ver tareas</a>{% else %}<small class="tenue">Sin tareas</small>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="tenue nota">Horas estimadas {{ t.horas_estimadas|horas }} · reales {{ t.horas_reales|horas }}{% if t.desviacion_esfuerzo_pct is not none %} · desviación en tareas completadas {{ pct(t.desviacion_esfuerzo_pct) }}{% endif %}{% if c.indice is not none %} · índice de avance {{ c.indice|horas }} (≥ 1 = al día){% endif %}.</p>
+</section>
+
+{% if proyecto.objetivo or proyecto.descripcion %}
+<section class="tarjeta">
+  <h2>Objetivo y alcance</h2>
+  {% if proyecto.objetivo %}<p><strong>Objetivo:</strong> {{ proyecto.objetivo }}</p>{% endif %}
+  {{ proyecto.descripcion|parrafos }}
+  <p class="tenue nota">Inicio {{ proyecto.fecha_inicio|fecha }} · fin planificado {{ proyecto.fecha_fin_plan|fecha }}{% if proyecto.fecha_fin_real %} · fin real {{ proyecto.fecha_fin_real|fecha }}{% endif %}</p>
+</section>
+{% endif %}
+<script type="application/json" id="datos-sq">{{ graficos|tojson }}</script>
+{% endblock %}

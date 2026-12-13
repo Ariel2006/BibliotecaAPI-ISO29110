@@ -1,0 +1,42 @@
+{% from "_macros.html" import csrf %}
+<section class="tarjeta formulario-sq">
+  <h2>{{ titulo }}</h2>
+  <form method="post" novalidate>
+    {{ csrf() }}
+    <div class="rejilla-form">
+    {% for c in campos %}
+      {% set v = valores.get(c.nombre, '') %}
+      <div class="campo {% if c.ancho == 2 %}campo--ancho{% endif %}">
+        <label for="f-{{ c.nombre }}">{{ c.etiqueta }}{% if c.requerido %} <span class="obligatorio" aria-hidden="true">*</span>{% endif %}</label>
+        {% if c.tipo == 'area' %}
+          <textarea id="f-{{ c.nombre }}" name="{{ c.nombre }}" {% if c.requerido %}required aria-required="true"{% endif %} {% if c.ayuda %}aria-describedby="a-{{ c.nombre }}"{% endif %}>{{ v }}</textarea>
+        {% elif c.tipo == 'select' %}
+          <select id="f-{{ c.nombre }}" name="{{ c.nombre }}" {% if c.requerido %}required aria-required="true"{% endif %} {% if c.ayuda %}aria-describedby="a-{{ c.nombre }}"{% endif %}>
+            {% for valor, etiqueta in c.opciones %}<option value="{{ valor }}" {% if valor|string == v|string %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+          </select>
+        {% elif c.tipo == 'fecha' %}
+          <input id="f-{{ c.nombre }}" name="{{ c.nombre }}" type="date" value="{{ v }}" {% if c.ayuda %}aria-describedby="a-{{ c.nombre }}"{% endif %}>
+        {% elif c.tipo == 'numero' %}
+          <input id="f-{{ c.nombre }}" name="{{ c.nombre }}" type="number" min="0" step="0.25" value="{{ v }}" inputmode="decimal">
+        {% else %}
+          <input id="f-{{ c.nombre }}" name="{{ c.nombre }}" type="text" value="{{ v }}" {% if c.requerido %}required aria-required="true"{% endif %} {% if c.ayuda %}aria-describedby="a-{{ c.nombre }}"{% endif %}>
+        {% endif %}
+        {% if c.ayuda %}<small id="a-{{ c.nombre }}">{{ c.ayuda }}</small>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+    <p class="tenue"><span aria-hidden="true">*</span> Campo obligatorio.</p>
+    <div class="acciones">
+      <button class="btn" type="submit">Guardar</button>
+      {% if nuevo %}<button class="btn btn--sec" type="submit" name="otro" value="1">Guardar y agregar otro</button>{% endif %}
+      <a class="btn btn--texto" href="{{ cancelar }}">Cancelar</a>
+    </div>
+  </form>
+  {% if proyecto and not entidad and current_user.es_admin %}
+  <form class="zona-peligro" method="post" action="{{ url_for('softquality.eliminar_proyecto', proyecto_id=proyecto.id) }}" data-confirmar="¿Eliminar {{ proyecto.codigo }} con todos sus requisitos, tareas, pruebas, defectos y evidencias?">
+    {{ csrf() }}
+    <button class="btn btn--peligro btn--chico" type="submit">Eliminar proyecto</button>
+    <small>Borra el proyecto y todos sus registros. Solo administradores.</small>
+  </form>
+  {% endif %}
+</section>

@@ -1,0 +1,41 @@
+{% extends "softquality/_proyecto.html" %}
+{% from "softquality/_macros_sq.html" import pastilla, pct, boton_nuevo, acciones_fila with context %}
+{% block titulo %}{{ proyecto.codigo }} · Pruebas{% endblock %}
+{% block sq_contenido %}
+{% set p = m.pruebas %}
+<div class="kpis kpis--compactos">
+  <div class="kpi"><div class="kpi__valor">{{ pct(p.cobertura_pct) }}</div><div class="kpi__etiqueta">Cobertura de requisitos</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ p.ejecutados }}/{{ p.total }}</div><div class="kpi__etiqueta">Casos ejecutados</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ pct(p.aprobacion_pct) }}</div><div class="kpi__etiqueta">Aprobación</div></div>
+  <div class="kpi"><div class="kpi__valor {% if p.por_resultado.Fallido %}texto--en-inicio{% endif %}">{{ p.por_resultado.Fallido }}</div><div class="kpi__etiqueta">Fallidos</div></div>
+</div>
+<section class="tarjeta">
+  <div class="cabecera-seccion">
+    <h2>Casos y resultados de prueba <small class="tenue">(IS.5)</small></h2>
+    <div class="acciones">
+      <form method="get" class="filtro"><label for="resultado">Último resultado</label>
+        <select id="resultado" name="resultado" data-autoenviar><option value="">Todos</option>{% for e in resultados %}<option {% if e == filtro %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+        <noscript><button class="btn btn--sec btn--chico">Filtrar</button></noscript></form>
+      {{ boton_nuevo('casos', proyecto, 'Nuevo caso de prueba') }}
+    </div>
+  </div>
+  {% if casos %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Caso</th><th>Requisito</th><th>Tipo</th><th class="num">Ejecuciones</th><th>Último resultado</th><th>Última ejecución</th><th></th></tr></thead>
+    <tbody>
+    {% for c in casos %}{% set u = c.ultima_ejecucion %}
+      <tr>
+        <td><a href="{{ url_for('softquality.caso', caso_id=c.id) }}"><strong>{{ c.codigo }}</strong> · {{ c.titulo }}</a></td>
+        <td>{% if c.requisito %}{{ c.requisito.codigo }}{% else %}<span class="texto--en-inicio">Sin requisito</span>{% endif %}</td>
+        <td>{{ c.tipo }}</td>
+        <td class="num">{{ c.ejecuciones|length }}</td>
+        <td>{{ pastilla(c.ultimo_resultado, 'resultado') }}</td>
+        <td>{% if u %}{{ u.fecha|fecha }}<br><small class="tenue">{{ u.ejecutor or '—' }}{% if u.version %} · v{{ u.version }}{% endif %}</small>{% else %}—{% endif %}</td>
+        <td><div class="acciones-fila"><a class="btn btn--chico" href="{{ url_for('softquality.caso', caso_id=c.id) }}#ejecutar">{{ 'Ejecutar' if current_user.puede_evaluar and proyecto.editable else 'Ver' }}</a>{{ acciones_fila('casos', c, proyecto) }}</div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p>No hay casos de prueba{% if filtro %} con resultado «{{ filtro }}»{% endif %}.</p>{% endif %}
+</section>
+{% endblock %}

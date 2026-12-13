@@ -1,0 +1,80 @@
+{% extends "softquality/_proyecto.html" %}
+{% from "softquality/_macros_sq.html" import pastilla, pct, boton_nuevo, acciones_fila with context %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ proyecto.codigo }} · Tareas{% endblock %}
+{% block sq_contenido %}
+{% set t = m.tareas %}
+<div class="kpis kpis--compactos">
+  <div class="kpi"><div class="kpi__valor">{{ t.completadas }}/{{ t.total }}</div><div class="kpi__etiqueta">Tareas completadas</div></div>
+  <div class="kpi"><div class="kpi__valor {% if t.atrasadas %}texto--en-inicio{% endif %}">{{ t.atrasadas|length }}</div><div class="kpi__etiqueta">Atrasadas</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ t.horas_estimadas|horas }} h</div><div class="kpi__etiqueta">Estimadas</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ t.horas_reales|horas }} h</div><div class="kpi__etiqueta">Reales</div></div>
+  <div class="kpi"><div class="kpi__valor">{{ pct(t.desviacion_esfuerzo_pct) }}</div><div class="kpi__etiqueta">Desviación de esfuerzo</div></div>
+</div>
+<section class="tarjeta">
+  <div class="cabecera-seccion">
+    <h2>Plan del proyecto <small class="tenue">(GP.1–GP.3)</small></h2>
+    <div class="acciones">
+      <form method="get" class="filtro"><input type="hidden" name="vista" value="{{ vista }}">
+        <label for="actividad">Actividad</label>
+        <select id="actividad" name="actividad" data-autoenviar><option value="">Todas</option>{% for c, n, _p in actividades %}<option value="{{ c }}" {% if c == actividad %}selected{% endif %}>{{ c }} · {{ n }}</option>{% endfor %}</select>
+        <noscript><button class="btn btn--sec btn--chico">Filtrar</button></noscript></form>
+      <div class="conmutador" role="group" aria-label="Vista">
+        <a href="{{ url_for('softquality.tareas', proyecto_id=proyecto.id, actividad=actividad or None) }}" {% if vista == 'tabla' %}aria-current="page"{% endif %}>Tabla</a>
+        <a href="{{ url_for('softquality.tareas', proyecto_id=proyecto.id, vista='kanban', actividad=actividad or None) }}" {% if vista == 'kanban' %}aria-current="page"{% endif %}>Kanban</a>
+      </div>
+      {{ boton_nuevo('tareas', proyecto, 'Nueva tarea') }}
+    </div>
+  </div>
+
+  {% if vista == 'kanban' %}
+  <div class="kanban">
+    {% for e in estados %}
+    <section class="kanban__col" aria-labelledby="col-{{ loop.index }}">
+      <h3 id="col-{{ loop.index }}">{{ pastilla(e, 'tarea') }} <small>{{ tareas|selectattr('estado', 'equalto', e)|list|length }}</small></h3>
+      {% for x in tareas if x.estado == e %}
+      <article class="tarjeta-tarea {% if x.atrasada %}tarjeta-tarea--atrasada{% endif %}">
+        <p class="tarjeta-tarea__cod"><strong>{{ x.codigo }}</strong>{% if x.actividad %} · {{ x.actividad }}{% endif %}{% if x.requisito %} · {{ x.requisito.codigo }}{% endif %}</p>
+        <p>{{ x.titulo }}</p>
+        <p class="tenue"><small>{{ x.responsable or 'Sin responsable' }}{% if x.fecha_limite %} · vence {{ x.fecha_limite|fecha }}{% endif %}{% if x.atrasada %} · <span class="texto--en-inicio">atrasada</span>{% endif %}</small></p>
+        {% if current_user.puede_evaluar and proyecto.editable %}
+        <form method="post" action="{{ url_for('softquality.estado_tarea', tarea_id=x.id) }}" class="mover">
+          {{ csrf() }}<input type="hidden" name="vista" value="kanban">
+          <label class="sr-only" for="mv-{{ x.id }}">Estado de {{ x.codigo }}</label>
+          <select id="mv-{{ x.id }}" name="estado" data-autoenviar>{% for s in estados %}<option {% if s == x.estado %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+          <noscript><button class="btn btn--sec btn--chico">Mover</button></noscript>
+        </form>
+        {% endif %}
+      </article>
+      {% else %}<p class="tenue"><small>Sin tareas</small></p>{% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+  {% else %}
+  {% if tareas %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Código</th><th>Tarea</th><th>Actividad</th><th>Responsable</th><th>Estado</th><th>Fecha límite</th><th class="num">H. est.</th><th class="num">H. reales</th><th></th></tr></thead>
+    <tbody>
+    {% for x in tareas %}
+      <tr {% if x.atrasada %}class="fila-alerta"{% endif %}>
+        <td><strong>{{ x.codigo }}</strong></td>
+        <td>{{ x.titulo }}{% if x.requisito %}<br><small class="tenue">{{ x.requisito.codigo }} · {{ x.requisito.titulo|truncate(60) }}</small>{% endif %}</td>
+        <td>{{ x.actividad or '—' }}</td>
+        <td>{{ x.responsable or '—' }}</td>
+        <td>{% if current_user.puede_evaluar and proyecto.editable %}
+          <form method="post" action="{{ url_for('softquality.estado_tarea', tarea_id=x.id) }}" class="mover">{{ csrf() }}
+            <label class="sr-only" for="es-{{ x.id }}">Estado de {{ x.codigo }}</label>
+            <select id="es-{{ x.id }}" name="estado" data-autoenviar>{% for s in estados %}<option {% if s == x.estado %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+            <noscript><button class="btn btn--sec btn--chico">Cambiar</button></noscript></form>
+          {% else %}{{ pastilla(x.estado, 'tarea') }}{% endif %}</td>
+        <td>{{ x.fecha_limite|fecha }}{% if x.atrasada %}<br><small class="texto--en-inicio">Atrasada</small>{% endif %}</td>
+        <td class="num">{{ x.horas_estimadas|horas }}</td><td class="num">{{ x.horas_reales|horas }}</td>
+        <td>{{ acciones_fila('tareas', x, proyecto) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p>No hay tareas{% if actividad %} para la actividad {{ actividad }}{% endif %}.</p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

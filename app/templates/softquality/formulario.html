@@ -1,0 +1,10 @@
+{% extends "softquality/_proyecto.html" if proyecto else "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block sq_contenido %}{% include "softquality/_form_cuerpo.html" %}{% endblock %}
+{% block contenido %}
+{% if proyecto %}{{ super() }}{% else %}
+<p class="miga"><a href="{{ url_for('softquality.indice') }}">M8 · SoftQuality</a> › {{ titulo }}</p>
+{% include "softquality/_form_cuerpo.html" %}
+{% endif %}
+{% endblock %}

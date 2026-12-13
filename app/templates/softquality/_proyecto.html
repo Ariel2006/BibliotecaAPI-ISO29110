@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "softquality/_macros_sq.html" import pastilla with context %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('softquality.indice') }}">M8 · SoftQuality</a> › <a href="{{ url_for('softquality.indice', org=proyecto.organizacion_id) }}">{{ proyecto.organizacion.nombre|truncate(48, True, '…') }}</a> › {{ proyecto.codigo }}</p>
+<div class="titulo-pagina">
+  <div>
+    <h1>{{ proyecto.codigo }} · {{ proyecto.nombre }}</h1>
+    <p>{% if proyecto.cliente %}Cliente: {{ proyecto.cliente }} · {% endif %}{% if proyecto.responsable %}GP: {{ proyecto.responsable }} · {% endif %}{{ pastilla(proyecto.estado, 'proyecto') }}{% if not proyecto.editable %} <small>(solo lectura)</small>{% endif %}</p>
+  </div>
+  <div class="acciones">
+    <a class="btn btn--sec" href="{{ url_for('softquality.informe', proyecto_id=proyecto.id, formato='pdf') }}">Informe PDF</a>
+    <a class="btn btn--sec" href="{{ url_for('softquality.informe', proyecto_id=proyecto.id, formato='xlsx') }}">Hoja de cálculo</a>
+    {% if current_user.puede_evaluar %}<a class="btn btn--sec" href="{{ url_for('softquality.proyecto_form', proyecto_id=proyecto.id) }}">Editar proyecto</a>{% endif %}
+  </div>
+</div>
+<nav class="pestanas" aria-label="Secciones del proyecto">
+  {% set p = [('tablero', 'Tablero', url_for('softquality.proyecto', proyecto_id=proyecto.id)),
+              ('requisitos', 'Requisitos (' ~ proyecto.requisitos|length ~ ')', url_for('softquality.requisitos', proyecto_id=proyecto.id)),
+              ('tareas', 'Tareas (' ~ proyecto.tareas|length ~ ')', url_for('softquality.tareas', proyecto_id=proyecto.id)),
+              ('casos', 'Pruebas (' ~ proyecto.casos|length ~ ')', url_for('softquality.casos', proyecto_id=proyecto.id)),
+              ('defectos', 'Defectos (' ~ proyecto.defectos|length ~ ')', url_for('softquality.defectos', proyecto_id=proyecto.id)),
+              ('evidencias', 'Evidencias (' ~ proyecto.evidencias|length ~ ')', url_for('softquality.evidencias', proyecto_id=proyecto.id)),
+              ('trazabilidad', 'Trazabilidad', url_for('softquality.trazabilidad', proyecto_id=proyecto.id))] %}
+  {% for clave, texto, url in p %}<a href="{{ url }}" {% if pestana == clave %}aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
+</nav>
+{% block sq_contenido %}{% endblock %}
+{% endblock %}

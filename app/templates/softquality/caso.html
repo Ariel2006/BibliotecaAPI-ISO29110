@@ -1,0 +1,56 @@
+{% extends "softquality/_proyecto.html" %}
+{% from "softquality/_macros_sq.html" import pastilla, acciones_fila with context %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ caso.codigo }} · {{ caso.titulo }}{% endblock %}
+{% block sq_contenido %}
+<div class="rejilla rejilla--2">
+  <section class="tarjeta">
+    <div class="cabecera-seccion"><h2>{{ caso.codigo }} · {{ caso.titulo }}</h2>{{ acciones_fila('casos', caso, proyecto) }}</div>
+    <dl class="datos">
+      <dt>Requisito</dt><dd>{% if caso.requisito %}{{ caso.requisito.codigo }} · {{ caso.requisito.titulo }}{% else %}<span class="texto--en-inicio">Sin requisito</span>{% endif %}</dd>
+      <dt>Tipo y prioridad</dt><dd>{{ caso.tipo }} · {{ caso.prioridad }}</dd>
+      <dt>Último resultado</dt><dd>{{ pastilla(caso.ultimo_resultado, 'resultado') }}</dd>
+    </dl>
+    {% if caso.precondiciones %}<h3>Precondiciones</h3>{{ caso.precondiciones|parrafos }}{% endif %}
+    {% if caso.pasos %}<h3>Pasos</h3><ol class="pasos">{% for l in caso.pasos|lineas %}<li>{{ l }}</li>{% endfor %}</ol>{% endif %}
+    <h3>Resultado esperado</h3>{{ caso.resultado_esperado|parrafos or '—' }}
+  </section>
+  {% if current_user.puede_evaluar and proyecto.editable %}
+  <section class="tarjeta" id="ejecutar">
+    <h2>Registrar ejecución</h2>
+    <form method="post">
+      {{ csrf() }}
+      <fieldset class="opciones resultados">
+        <legend>Resultado <span class="obligatorio" aria-hidden="true">*</span></legend>
+        {% for r in resultados %}<label class="opcion opcion--{{ {'Aprobado':'C','Fallido':'NC','Bloqueado':'P'}[r] }}"><input type="radio" name="resultado" value="{{ r }}" required {% if datos.get('resultado') == r %}checked{% endif %}><span>{{ r }}</span></label>{% endfor %}
+      </fieldset>
+      <div class="rejilla rejilla--2">
+        <div class="campo"><label for="fecha">Fecha</label><input id="fecha" type="date" name="fecha" value="{{ datos.get('fecha', hoy) }}" max="{{ hoy }}"></div>
+        <div class="campo"><label for="version">Versión o build probado</label><input id="version" type="text" name="version" maxlength="40" value="{{ datos.get('version', '') }}"></div>
+      </div>
+      <div class="campo"><label for="ejecutor">Ejecutado por</label><input id="ejecutor" type="text" name="ejecutor" maxlength="120" value="{{ datos.get('ejecutor', current_user.nombre) }}"></div>
+      <div class="campo"><label for="resultado_obtenido">Resultado obtenido</label><textarea id="resultado_obtenido" name="resultado_obtenido" aria-describedby="a-obt">{{ datos.get('resultado_obtenido', '') }}</textarea><small id="a-obt">Obligatorio si la prueba falla o queda bloqueada.</small></div>
+      <fieldset class="defecto-rapido">
+        <legend>Si falla</legend>
+        <label class="casilla"><input type="checkbox" name="crear_defecto" value="1" {% if datos.get('crear_defecto') %}checked{% endif %}> Registrar el defecto automáticamente</label>
+        <div class="campo"><label for="severidad">Severidad del defecto</label><select id="severidad" name="severidad">{% for s in severidades %}<option {% if s == datos.get('severidad', 'Media') %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+      </fieldset>
+      <button class="btn" type="submit">Guardar ejecución</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+<section class="tarjeta">
+  <h2>Historial de ejecuciones</h2>
+  {% if caso.ejecuciones %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Fecha</th><th>Resultado</th><th>Resultado obtenido</th><th>Ejecutor</th><th>Versión</th></tr></thead>
+    <tbody>{% for e in caso.ejecuciones|reverse %}<tr><td>{{ e.fecha|fecha }}</td><td>{{ pastilla(e.resultado, 'resultado') }}</td><td>{{ e.resultado_obtenido or '—' }}</td><td>{{ e.ejecutor or '—' }}</td><td>{{ e.version or '—' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p>Este caso aún no se ha ejecutado.</p>{% endif %}
+  {% if caso.defectos %}
+  <h3>Defectos detectados con este caso</h3>
+  <ul>{% for d in caso.defectos %}<li><a href="{{ url_for('softquality.formulario', entidad='defectos', objeto_id=d.id) if current_user.puede_evaluar and proyecto.editable else url_for('softquality.defectos', proyecto_id=proyecto.id) }}">{{ d.codigo }}</a> · {{ d.titulo }} {{ pastilla(d.estado, 'defecto') }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endblock %}

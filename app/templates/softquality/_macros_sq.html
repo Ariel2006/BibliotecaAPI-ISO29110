@@ -1,0 +1,21 @@
+{% macro pastilla(valor, categoria) -%}
+<span class="estado estado--{{ valor|sq(categoria) }}">{{ valor }}</span>
+{%- endmacro %}
+
+{% macro pct(valor) -%}{{ '—' if valor is none else (valor|round(1)|string).replace('.', ',') ~ ' %' }}{%- endmacro %}
+
+{% macro boton_nuevo(entidad, proyecto, texto) -%}
+{% if current_user.puede_evaluar and proyecto.editable %}<a class="btn" href="{{ url_for('softquality.formulario', entidad=entidad, proyecto_id=proyecto.id) }}">{{ texto }}</a>{% endif %}
+{%- endmacro %}
+
+{% macro acciones_fila(entidad, objeto, proyecto) -%}
+{% if current_user.puede_evaluar and proyecto.editable %}
+<div class="acciones-fila">
+  <a class="btn btn--sec btn--chico" href="{{ url_for('softquality.formulario', entidad=entidad, objeto_id=objeto.id) }}" aria-label="Editar {{ objeto.codigo }}">Editar</a>
+  <form method="post" action="{{ url_for('softquality.eliminar', entidad=entidad, objeto_id=objeto.id) }}" data-confirmar="¿Eliminar {{ objeto.codigo }}? Esta acción no se puede deshacer.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn--texto btn--chico" type="submit" aria-label="Eliminar {{ objeto.codigo }}">Eliminar</button>
+  </form>
+</div>
+{% endif %}
+{%- endmacro %}

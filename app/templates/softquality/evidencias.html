@@ -1,0 +1,59 @@
+{% extends "softquality/_proyecto.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ proyecto.codigo }} · Evidencias{% endblock %}
+{% block sq_contenido %}
+<div class="rejilla rejilla--evidencias">
+<section class="tarjeta">
+  <h2>Evidencias de calidad del proyecto</h2>
+  {% if proyecto.evidencias %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Id</th><th>Producto y descripción</th><th>Ítem 29110</th><th>Archivo o enlace</th><th>Lista de verificación</th><th></th></tr></thead>
+    <tbody>
+    {% for e in proyecto.evidencias %}
+      <tr>
+        <td><strong>EV-{{ e.id }}</strong><br><small class="tenue">{{ e.creado_en|fecha }}</small></td>
+        <td><strong>{{ e.producto or 'Sin producto' }}</strong>{% if e.descripcion %}<br><small>{{ e.descripcion }}</small>{% endif %}</td>
+        <td>{% if e.item %}<span title="{{ e.item.enunciado }}">{{ e.item.codigo }}</span>{% else %}—{% endif %}</td>
+        <td><a href="{{ url_for('softquality.descargar_evidencia', evidencia_id=e.id) }}" {% if e.tipo == 'enlace' %}rel="noopener noreferrer" target="_blank"{% endif %}>{{ e.nombre_original if e.tipo == 'archivo' else e.ruta|truncate(48, True, '…') }}</a></td>
+        <td>{% if e.enviada_en %}<span class="estado estado--conforme">Enviada</span><br><small class="tenue">{{ e.enviada_en|fecha }}</small>
+            {% if e.item %}<br><a href="{{ url_for('evaluacion.evaluar', norma_id=e.item.apartado.norma_id, org=proyecto.organizacion_id) }}#item-{{ e.item_id }}"><small>Ver en la lista</small></a>{% endif %}
+          {% elif e.item and current_user.puede_evaluar %}
+          <form method="post" action="{{ url_for('softquality.enviar_evidencia', evidencia_id=e.id) }}">{{ csrf() }}<button class="btn btn--chico" type="submit">Enviar al ítem {{ e.item.codigo }}</button></form>
+          {% else %}<small class="tenue">{{ 'Asigne un ítem para enviarla' if not e.item else 'Pendiente' }}</small>{% endif %}</td>
+        <td>{% if current_user.puede_evaluar and proyecto.editable %}
+          <form method="post" action="{{ url_for('softquality.eliminar_evidencia', evidencia_id=e.id) }}" data-confirmar="¿Eliminar EV-{{ e.id }}?">{{ csrf() }}<button class="btn btn--texto btn--chico" type="submit" aria-label="Eliminar EV-{{ e.id }}">Eliminar</button></form>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p>Aún no hay evidencias. Adjunte actas, planes, especificaciones, informes de prueba o enlaces al repositorio.</p>{% endif %}
+  <p class="tenue nota">«Enviar» copia la evidencia al ítem del Perfil Básico en la evaluación abierta de {{ proyecto.organizacion.nombre }} (M4). Si no hay evaluación abierta, se crea.</p>
+</section>
+
+{% if current_user.puede_evaluar and proyecto.editable %}
+<section class="tarjeta">
+  <h2>Agregar evidencia</h2>
+  <form class="evidencia-form evidencia-form--vertical" method="post" enctype="multipart/form-data">
+    {{ csrf() }}
+    <div class="campo"><label for="tipo">Tipo</label><select id="tipo" name="tipo"><option value="archivo">Archivo</option><option value="enlace" {% if datos.get('tipo') == 'enlace' %}selected{% endif %}>Enlace</option></select></div>
+    <div class="campo" data-para="archivo"><label for="archivo">Archivo (máx. 10 MB)</label><input id="archivo" type="file" name="archivo"></div>
+    <div class="campo" data-para="enlace" hidden><label for="url">URL</label><input id="url" type="url" name="url" placeholder="https://" value="{{ datos.get('url', '') }}"></div>
+    {% if grupos_items %}
+    <div class="campo"><label for="item_id">Ítem del Perfil Básico que respalda</label>
+      <select id="item_id" name="item_id" aria-describedby="a-item">
+        <option value="">— Ninguno —</option>
+        {% for g in grupos_items %}<optgroup label="{{ g.apartado.codigo }} · {{ g.apartado.nombre }}">
+          {% for it in g['items'] %}<option value="{{ it.id }}" {% if datos.get('item_id')|string == it.id|string %}selected{% endif %}>{{ it.codigo }} · {{ it.enunciado|truncate(70, True, '…') }}</option>{% endfor %}
+        </optgroup>{% endfor %}
+      </select><small id="a-item">Permite enviarla a la lista de verificación de ISO/IEC 29110-5-1-2.</small></div>
+    {% endif %}
+    <div class="campo"><label for="producto">Producto de trabajo</label><input id="producto" name="producto" type="text" list="productos" maxlength="160" value="{{ datos.get('producto', '') }}" aria-describedby="a-prod">
+      <datalist id="productos">{% for p in productos %}<option value="{{ p }}">{% endfor %}</datalist>
+      <small id="a-prod">Si lo deja vacío se usa el producto esperado del ítem.</small></div>
+    <div class="campo"><label for="descripcion">Descripción</label><input id="descripcion" name="descripcion" type="text" maxlength="500" value="{{ datos.get('descripcion', '') }}"></div>
+    <button class="btn" type="submit">Agregar evidencia</button>
+  </form>
+</section>
+{% endif %}
+</div>
+{% endblock %}

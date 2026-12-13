@@ -1,0 +1,38 @@
+{% extends "softquality/_proyecto.html" %}
+{% from "softquality/_macros_sq.html" import pastilla, boton_nuevo, acciones_fila with context %}
+{% block titulo %}{{ proyecto.codigo }} · Requisitos{% endblock %}
+{% block sq_contenido %}
+<section class="tarjeta">
+  <div class="cabecera-seccion">
+    <h2>Especificación de requisitos <small class="tenue">(IS.2)</small></h2>
+    <div class="acciones">
+      <form method="get" class="filtro"><label for="estado">Estado</label>
+        <select id="estado" name="estado" data-autoenviar><option value="">Todos</option>{% for e in estados %}<option {% if e == filtro %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+        <noscript><button class="btn btn--sec btn--chico">Filtrar</button></noscript></form>
+      {{ boton_nuevo('requisitos', proyecto, 'Nuevo requisito') }}
+    </div>
+  </div>
+  {% if requisitos %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Estado</th><th>Verificación según pruebas</th><th class="num">Casos</th><th class="num">Tareas</th><th></th></tr></thead>
+    <tbody>
+    {% for r in requisitos %}{% set ver = verificacion(r) %}
+      <tr id="req-{{ r.id }}">
+        <td><strong>{{ r.codigo }}</strong><br><small class="tenue">{{ 'Funcional' if r.tipo == 'funcional' else 'No funcional' }}</small></td>
+        <td><strong>{{ r.titulo }}</strong>{% if r.descripcion %}<br><small>{{ r.descripcion|truncate(160) }}</small>{% endif %}
+          {% if r.criterio_aceptacion %}<br><small class="tenue"><strong>Criterio de aceptación:</strong> {{ r.criterio_aceptacion|truncate(180) }}</small>{% endif %}</td>
+        <td>{{ pastilla(r.prioridad, 'prioridad') }}</td>
+        <td>{{ pastilla(r.estado, 'requisito') }}</td>
+        <td><span class="estado estado--{{ clase_verificacion[ver] }}">{{ ver }}</span>{% if r.estado == 'Verificado' and ver != 'Aprobado' %}<br><small class="texto--en-inicio">No coincide con el estado</small>{% endif %}</td>
+        <td class="num">{% if r.casos %}<a href="{{ url_for('softquality.trazabilidad', proyecto_id=proyecto.id) }}#tr-{{ r.id }}">{{ r.casos|length }}</a>{% elif r.estado == 'Rechazado' %}0{% else %}<span class="texto--en-inicio">0</span>{% endif %}</td>
+        <td class="num">{{ r.tareas|length }}</td>
+        <td>{{ acciones_fila('requisitos', r, proyecto) }}
+          {% if current_user.puede_evaluar and proyecto.editable %}<a class="btn btn--texto btn--chico" href="{{ url_for('softquality.formulario', entidad='casos', proyecto_id=proyecto.id, requisito_id=r.id) }}">+ Caso de prueba</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p>No hay requisitos{% if filtro %} con estado «{{ filtro }}»{% endif %}.</p>{% endif %}
+  <p class="tenue nota">Un requisito solo puede marcarse como «Verificado» si tiene casos de prueba, el último resultado de todos es «Aprobado» y no tiene defectos abiertos.</p>
+</section>
+{% endblock %}
