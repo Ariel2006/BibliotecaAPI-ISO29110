@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><p class="miga">M6 · Reportes</p><h1>Reportes de estado</h1>
+    <p>Exporte el estado de cada norma con la fecha de generación y el responsable. El PDF incluye gráfico, tabla de estados, resultado por proceso y brechas; la hoja de cálculo reproduce la fórmula de cumplimiento en celdas.</p></div>
+</div>
+<section class="tarjeta">
+  <h2>Por organización</h2>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Organización</th><th class="num">Normas evaluadas</th><th>Cumplimiento</th><th>Estado</th><th>Descargar</th></tr></thead>
+    <tbody>{% for f in filas %}
+      <tr><td><strong>{{ f.org.nombre }}</strong></td><td class="num">{{ f.resumen.filas|length }}</td><td>{{ f.resumen.global.porcentaje_texto }}</td><td>{{ estado(f.resumen.global.estado) }}</td>
+        <td><div class="acciones">
+          <a class="btn btn--chico" href="{{ url_for('reportes.organizacion', org_id=f.org.id, formato='pdf') }}">PDF</a>
+          <a class="btn btn--sec btn--chico" href="{{ url_for('reportes.organizacion', org_id=f.org.id, formato='xlsx') }}">Hoja de cálculo (.xlsx)</a>
+        </div></td></tr>
+    {% else %}<tr><td colspan="5" class="tenue">No hay organizaciones.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="tarjeta">
+  <h2>Por evaluación (lista de verificación completa)</h2>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Organización</th><th>Norma</th><th>Evaluación vigente</th><th>%</th><th>Estado</th><th></th></tr></thead>
+    <tbody>{% for f in filas %}{% for n in f.resumen.filas %}
+      <tr><td>{{ f.org.nombre|truncate(40, True, '…') }}</td><td>{{ n.norma.codigo }} · {{ n.norma.titulo }}</td><td>#{{ n.evaluacion.id }} · {{ n.evaluacion.fecha|fecha }}</td>
+        <td>{{ n.resultado.porcentaje_texto }}</td><td>{{ estado(n.resultado.estado) }}</td>
+        <td><a class="btn btn--sec btn--chico" href="{{ url_for('reportes.evaluacion', eval_id=n.evaluacion.id) }}">PDF</a></td></tr>
+    {% endfor %}{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}
