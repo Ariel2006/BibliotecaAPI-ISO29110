@@ -1,0 +1,3 @@
+# Opcional: para usar PostgreSQL en el despliegue (DATABASE_URL=postgresql://...)
+-r requirements.txt
+psycopg2-binary>=2.9
