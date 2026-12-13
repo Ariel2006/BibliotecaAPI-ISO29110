@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Buscar{% endblock %}
+{% macro marcado(texto) -%}
+{%- for seg, on in resaltar(texto, resultados.terminos) -%}{% if on %}<mark>{{ seg }}</mark>{% else %}{{ seg }}{% endif %}{%- endfor -%}
+{%- endmacro %}
+{% block contenido %}
+<div class="titulo-pagina"><div><p class="miga"><a href="{{ url_for('biblioteca.indice') }}">Biblioteca</a> › Buscar</p><h1>Buscar en la biblioteca</h1></div></div>
+<form class="tarjeta" method="get" role="search">
+  <div class="rejilla rejilla--3" style="align-items:end">
+    <div class="campo" style="grid-column: span 2"><label for="q">Palabras clave</label><input id="q" name="q" type="search" value="{{ consulta }}" placeholder="Ej.: perfil básico, auditoría, sprint" autofocus></div>
+    <div class="campo"><label for="familia">Familia</label>
+      <select id="familia" name="familia"><option value="">Todas</option>
+        {% for f in familias %}<option value="{{ f.id }}" {% if familia_id == f.id %}selected{% endif %}>{{ f.codigo }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <button class="btn" type="submit">Buscar</button>
+  <small class="tenue">No distingue mayúsculas ni tildes. Se buscan todas las palabras.</small>
+</form>
+
+{% if resultados is not none %}
+<section style="margin-top:1rem">
+  <h2>Fichas de normas ({{ resultados.normas|length }})</h2>
+  {% for r in resultados.normas %}
+  <article class="tarjeta">
+    <p class="ficha__codigo" style="margin:0">{{ r.norma.designacion }}</p>
+    <h3 style="margin:.15rem 0"><a href="{{ url_for('biblioteca.ficha', norma_id=r.norma.id) }}">{{ marcado(r.norma.titulo) }}</a></h3>
+    <p style="margin:.2rem 0">{{ marcado(r.fragmento) }}</p>
+    {% if r.donde %}<small class="tenue">Coincide en: {{ r.donde|join(', ') }}</small>{% endif %}
+  </article>
+  {% else %}<p class="tenue">Ninguna ficha coincide con «{{ consulta }}».</p>{% endfor %}
+
+  <h2>Ítems de listas de verificación ({{ resultados.items_total }})</h2>
+  {% if resultados.items_encontrados %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Norma</th><th>Ítem</th><th>Enunciado</th><th>Evidencia esperada</th></tr></thead>
+    <tbody>
+    {% for r in resultados.items_encontrados %}
+      <tr><td><a href="{{ url_for('biblioteca.ficha', norma_id=r.norma.id) }}">{{ r.norma.codigo }}</a></td>
+        <td><strong>{{ r.item.codigo }}</strong></td><td>{{ marcado(r.item.enunciado) }}</td><td>{{ marcado(r.item.producto_esperado) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if resultados.items_total > resultados.items_encontrados|length %}<p class="tenue">Se muestran los primeros {{ resultados.items_encontrados|length }} ítems; refine la búsqueda.</p>{% endif %}
+  {% else %}<p class="tenue">Ningún ítem coincide.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

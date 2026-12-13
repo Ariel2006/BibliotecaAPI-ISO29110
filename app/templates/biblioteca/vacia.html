@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Biblioteca{% endblock %}
+{% block contenido %}
+<section class="tarjeta" style="max-width:720px">
+  <h1>La biblioteca está vacía</h1>
+  <p>Todavía no se ha cargado ninguna familia de normas. Ejecute <code>flask --app run.py inicializar</code> o, si es administrador, importe un archivo YAML/JSON desde el módulo de administración.</p>
+  {% if current_user.es_admin %}<p><a class="btn" href="{{ url_for('admin.importar') }}">Importar contenido</a></p>{% endif %}
+</section>
+{% endblock %}

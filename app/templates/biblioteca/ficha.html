@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "_macros.html" import indice_lateral %}
+{% block titulo %}{{ norma.codigo }} · {{ norma.titulo }}{% endblock %}
+{% block contenido %}
+<div class="libro">
+  {{ indice_lateral(capitulos, norma, familia) }}
+
+  <article class="tarjeta">
+    <header class="ficha__cabecera">
+      <p class="miga"><a href="{{ url_for('biblioteca.indice', familia=familia.id) }}">Biblioteca</a> ›
+        {% if norma.grupo %}<a href="{{ url_for('biblioteca.indice', familia=familia.id) }}#capitulo-{{ norma.grupo.orden }}">{{ norma.grupo.nombre }}</a> › {% endif %}{{ norma.codigo }}</p>
+      <p class="ficha__codigo">{{ norma.designacion }}</p>
+      <h1>{{ norma.titulo }}</h1>
+      {% if norma.titulo_oficial %}<p class="tenue"><em lang="en">{{ norma.titulo_oficial }}</em></p>{% endif %}
+
+      <div class="acciones" style="margin-top:.75rem">
+        {% if norma.total_items %}
+          {% if org_activa %}
+            <a class="btn" href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org_activa.id) }}">
+              {% if current_user.puede_evaluar %}Evaluar esta norma{% else %}Ver evaluación{% endif %} · {{ org_activa.nombre|truncate(30, True, '…') }}</a>
+          {% elif organizaciones %}
+            <span class="tenue">{% if current_user.puede_evaluar %}Evaluar en:{% else %}Ver evaluación de:{% endif %}</span>
+            {% for o in organizaciones %}
+              <a class="btn btn--sec btn--chico" href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=o.id) }}">{{ o.nombre|truncate(28, True, '…') }}</a>
+            {% endfor %}
+          {% elif current_user.puede_evaluar %}
+            <a class="btn btn--sec" href="{{ url_for('evaluacion.organizaciones') }}">Registrar una organización para evaluar</a>
+          {% endif %}
+        {% endif %}
+        {% if current_user.es_admin %}<a class="btn btn--texto" href="{{ url_for('admin.norma_form', norma_id=norma.id) }}">Editar contenido</a>{% endif %}
+      </div>
+    </header>
+
+    <div class="rejilla rejilla--2" style="align-items:start">
+      <dl class="datos">
+        <dt>Código</dt><dd>{{ norma.codigo }}</dd>
+        <dt>Título</dt><dd>{{ norma.titulo }}</dd>
+        <dt>Edición vigente</dt><dd>{{ norma.edicion or '—' }}</dd>
+        {% if norma.edicion_referencia %}<dt>Edición en la guía</dt><dd>{{ norma.edicion_referencia }}</dd>{% endif %}
+        <dt>Tipo de documento</dt><dd>{{ norma.tipo_documento or '—' }}</dd>
+        <dt>Grupo</dt><dd>{{ norma.grupo.nombre if norma.grupo else '—' }}</dd>
+        <dt>Audiencia</dt><dd>{{ norma.audiencia or '—' }}</dd>
+        <dt>Perfiles relacionados</dt><dd>{{ norma.perfiles_relacionados or '—' }}</dd>
+      </dl>
+
+      <section class="acceso acceso--{{ norma.tipo_acceso }}" aria-labelledby="titulo-acceso">
+        <h2 id="titulo-acceso" style="margin-top:0;font-size:1rem">M3 · Acceso al documento oficial</h2>
+        <p class="acceso__tipo">{{ acceso[0] }}</p>
+        <p style="font-size:.9rem">{{ acceso[1] }}</p>
+        {% set destino = norma.enlace_descarga or norma.enlace_oficial %}
+        {% if destino %}
+          <p><a class="btn" href="{{ destino }}" target="_blank" rel="noopener noreferrer">Descargar o consultar norma ↗</a></p>
+          {% if norma.enlace_descarga and norma.enlace_oficial %}<p style="font-size:.85rem"><a href="{{ norma.enlace_oficial }}" target="_blank" rel="noopener noreferrer">Ficha en el catálogo oficial ↗</a></p>{% endif %}
+        {% else %}
+          <p class="tenue">Sin enlace registrado.</p>
+        {% endif %}
+        {% if norma.nota_acceso %}<p style="font-size:.85rem">{{ norma.nota_acceso }}</p>{% endif %}
+        <p class="tenue" style="font-size:.8rem;margin:0">Enlace verificado: {{ norma.enlace_verificado|fecha }}. El sistema no almacena ni redistribuye copias de documentos de pago.</p>
+      </section>
+    </div>
+
+    <section class="prosa">
+      <h2>Propósito</h2>
+      {{ norma.proposito|parrafos }}
+      <h2>Introducción</h2>
+      {{ norma.introduccion|parrafos }}
+      {% if norma.contenido_principal %}
+      <h2>Contenido principal</h2>
+      {{ norma.contenido_principal|parrafos }}
+      {% endif %}
+    </section>
+
+    {% set vinculadas = norma.vinculadas() %}
+    {% if vinculadas %}
+    <h2>Normas vinculadas</h2>
+    <div class="etiquetas">
+      {% for v in vinculadas %}<a class="etiqueta" href="{{ url_for('biblioteca.ficha', norma_id=v.id) }}">{{ v.codigo }} · {{ v.titulo }}</a>{% endfor %}
+    </div>
+    {% endif %}
+
+    <h2>Lista de verificación ({{ norma.total_items }} ítems)</h2>
+    {% if norma.apartados %}
+    <div class="tabla-env"><table>
+      <thead><tr><th>Apartado</th><th>Proceso</th><th class="num">Ítems</th></tr></thead>
+      <tbody>{% for a in norma.apartados %}<tr><td><strong>{{ a.codigo }}</strong> {{ a.nombre }}</td><td>{{ a.proceso }}</td><td class="num">{{ a.items|length }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="tenue">Esta norma aún no tiene ítems de verificación.</p>{% endif %}
+
+    {% if norma.fuentes %}
+    <h2>Fuentes consultadas</h2>
+    <ol class="fuentes">{% for f in norma.fuentes|lineas %}<li>{{ f }}</li>{% endfor %}</ol>
+    {% endif %}
+
+    <nav class="navegacion-libro" aria-label="Navegación entre fichas">
+      {% if anterior %}<a href="{{ url_for('biblioteca.ficha', norma_id=anterior.id) }}"><small>← Anterior</small>{{ anterior.codigo }} · {{ anterior.titulo }}</a>{% else %}<span></span>{% endif %}
+      {% if siguiente %}<a href="{{ url_for('biblioteca.ficha', norma_id=siguiente.id) }}"><small>Siguiente →</small>{{ siguiente.codigo }} · {{ siguiente.titulo }}</a>{% endif %}
+    </nav>
+  </article>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% macro estado(nombre) -%}
+<span class="estado estado--{{ nombre|clase_estado }}" title="{{ nombre|interpretacion }}">{{ nombre }}</span>
+{%- endmacro %}
+
+{% macro barra(pct, est) -%}
+<div class="barra" role="img" aria-label="{{ pct|pct }}"><span style="width: {{ (pct or 0)|round(1) }}%; background: {{ est|color_estado }}"></span></div>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro acceso_badge(tipo) -%}
+{% set etiquetas = {'gratuito': 'Gratuito', 'pago': 'Catálogo ISO (pago)', 'institucional': 'Institucional'} %}
+<span class="pastilla">{{ etiquetas.get(tipo, tipo) }}</span>
+{%- endmacro %}
+
+{% macro leyenda_estados() -%}
+<div class="leyenda-estados" aria-label="Leyenda de estados">
+  {% for e in ['No iniciado', 'En inicio', 'En progreso', 'Casi conforme', 'Conforme'] %}{{ estado(e) }}{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro indice_lateral(capitulos, actual=None, familia=None) -%}
+<nav class="indice-lateral tarjeta" aria-label="Índice de la familia">
+  <p><a href="{{ url_for('biblioteca.indice', familia=familia.id if familia else None) }}"><strong>Índice general</strong></a></p>
+  <ol>
+    {% for cap in capitulos %}
+    <li><div class="capitulo">{{ cap.numero }}. {{ cap.grupo.nombre if cap.grupo else 'Otros documentos' }}</div>
+      <ol>
+        {% for n in cap.normas %}
+        <li><a href="{{ url_for('biblioteca.ficha', norma_id=n.id) }}" {% if actual and actual.id == n.id %}aria-current="page"{% endif %}>{{ n.codigo }} · {{ n.titulo }}</a></li>
+        {% endfor %}
+      </ol>
+    </li>
+    {% endfor %}
+  </ol>
+  <p><a href="{{ url_for('biblioteca.mapa', familia=familia.id if familia else None) }}">Ver mapa de la familia →</a></p>
+</nav>
+{%- endmacro %}

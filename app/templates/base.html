@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block titulo %}{{ nombre_sistema }}{% endblock %} · {{ nombre_sistema }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  {% if current_user.is_authenticated %}
+  <header class="cabecera">
+    <div class="cabecera__fila">
+      <a class="marca" href="{{ url_for('principal.inicio') }}" aria-label="Inicio de {{ nombre_sistema }}">
+        <span class="marca__icono" aria-hidden="true">29110</span>
+        <span class="marca__texto">ISO-Guía <small>Biblioteca · Verificación · Tablero</small></span>
+      </a>
+      <form class="buscador" action="{{ url_for('biblioteca.buscar') }}" method="get" role="search">
+        <label for="q-global" class="sr-only">Buscar en la biblioteca</label>
+        <input id="q-global" name="q" type="search" placeholder="Buscar normas, perfiles, tareas…" value="{{ request.args.get('q','') if request.endpoint == 'biblioteca.buscar' else '' }}">
+        <button type="submit" class="btn btn--icono" aria-label="Buscar">Buscar</button>
+      </form>
+      <div class="usuario">
+        {% if org_activa %}
+        <a class="chip chip--org" href="{{ url_for('tablero.organizacion', org_id=org_activa.id) }}" title="Organización activa">
+          <span aria-hidden="true">●</span> {{ org_activa.nombre|truncate(34, True, '…') }}
+        </a>
+        {% endif %}
+        <a class="usuario__nombre" href="{{ url_for('auth.perfil') }}">{{ current_user.nombre|truncate(26, True, '…') }} <span class="rol rol--{{ current_user.rol }}">{{ current_user.rol }}</span></a>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn--texto" type="submit">Salir</button>
+        </form>
+      </div>
+    </div>
+    {% set ep = request.endpoint or '' %}
+    <nav class="menu" aria-label="Módulos">
+      <a href="{{ url_for('principal.inicio') }}" {% if ep == 'principal.inicio' %}aria-current="page"{% endif %}>Inicio</a>
+      <a href="{{ url_for('biblioteca.indice') }}" {% if ep in ('biblioteca.indice','biblioteca.ficha','biblioteca.buscar') %}aria-current="page"{% endif %}>M1–M3 Biblioteca</a>
+      <a href="{{ url_for('biblioteca.mapa') }}" {% if ep == 'biblioteca.mapa' %}aria-current="page"{% endif %}>Mapa de la familia</a>
+      <a href="{{ url_for('evaluacion.organizaciones') }}" {% if ep.startswith('evaluacion.') %}aria-current="page"{% endif %}>M4 Verificación</a>
+      <a href="{{ url_for('tablero.indice') }}" {% if ep.startswith('tablero.') %}aria-current="page"{% endif %}>M5 Tablero</a>
+      <a href="{{ url_for('reportes.indice') }}" {% if ep.startswith('reportes.') %}aria-current="page"{% endif %}>M6 Reportes</a>
+      {% if config.SOFTQUALITY_ACTIVO %}
+      <a href="{{ url_for('softquality.indice') }}" {% if ep.startswith('softquality.') %}aria-current="page"{% endif %}>M8 SoftQuality</a>
+      {% endif %}
+      {% if current_user.es_admin %}
+      <a href="{{ url_for('admin.panel') }}" {% if ep.startswith('admin.') %}aria-current="page"{% endif %}>M7 Administración</a>
+      {% endif %}
+    </nav>
+  </header>
+  {% endif %}
+
+  <main id="contenido" class="{% block clase_main %}contenedor{% endblock %}" tabindex="-1">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% if mensajes %}
+      <div class="avisos" role="status" aria-live="polite">
+        {% for categoria, mensaje in mensajes %}
+        <p class="aviso aviso--{{ categoria }}">{{ mensaje }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">
+    <p>{{ nombre_sistema }} v{{ version_sistema }} · Proyecto final, Aseguramiento de la Calidad del Software · ESPE.
+      Los textos de las fichas son paráfrasis propias con cita de la fuente; los documentos ISO/IEC están protegidos por derechos de autor y el sistema solo enlaza a las fuentes oficiales.</p>
+  </footer>
+  <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

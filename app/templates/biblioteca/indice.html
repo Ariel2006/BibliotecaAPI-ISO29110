@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import acceso_badge %}
+{% block titulo %}Biblioteca {{ familia.codigo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div>
+    <p class="miga">M1 · Biblioteca o guía</p>
+    <h1>{{ familia.codigo }} — {{ familia.nombre }}</h1>
+  </div>
+  <div class="acciones">
+    {% if familias|length > 1 %}
+    <form method="get" class="en-linea">
+      <label for="familia" class="sr-only">Familia de normas</label>
+      <select id="familia" name="familia" data-autoenviar>
+        {% for f in familias %}<option value="{{ f.id }}" {% if f.id == familia.id %}selected{% endif %}>{{ f.codigo }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn btn--chico">Ver</button></noscript>
+    </form>
+    {% endif %}
+    <a class="btn btn--sec" href="{{ url_for('biblioteca.mapa', familia=familia.id) }}">Mapa de la familia</a>
+  </div>
+</div>
+
+<section class="tarjeta prosa">
+  {{ familia.descripcion|parrafos }}
+  {% if familia.fuentes %}<p class="tenue"><small>Fuentes: {{ familia.fuentes|lineas|join(' · ') }}</small></p>{% endif %}
+</section>
+
+<form class="tarjeta" action="{{ url_for('biblioteca.buscar') }}" method="get" role="search" style="margin-top:1rem">
+  <input type="hidden" name="familia" value="{{ familia.id }}">
+  <label for="q">Buscar por palabra clave en esta familia</label>
+  <div class="acciones"><input id="q" name="q" type="search" placeholder="Ej.: certificación, plan del proyecto, ágil, pruebas" style="flex:1;min-width:240px"><button class="btn" type="submit">Buscar</button></div>
+</form>
+
+<h2>Índice general</h2>
+<div class="capitulos">
+  {% for cap in capitulos %}
+  <section class="tarjeta capitulo-tarjeta" id="capitulo-{{ cap.numero }}">
+    <header><span class="num-cap">Capítulo {{ cap.numero }}</span><h3 style="margin:0">{{ cap.grupo.nombre if cap.grupo else 'Otros documentos' }}</h3></header>
+    {% if cap.grupo and cap.grupo.descripcion %}<p class="tenue" style="margin:.35rem 0 0">{{ cap.grupo.descripcion }}</p>{% endif %}
+    {% if cap.grupo and cap.grupo.audiencia %}<p style="margin:.2rem 0 0;font-size:.88rem"><strong>Audiencia:</strong> {{ cap.grupo.audiencia }}</p>{% endif %}
+    <ul class="lista-normas">
+      {% for n in cap.normas %}
+      <li><a href="{{ url_for('biblioteca.ficha', norma_id=n.id) }}">
+        <strong>{{ n.designacion }}</strong>
+        {{ n.titulo }}<br>
+        <span>Edición {{ n.edicion }} · {{ n.total_items }} ítems · </span>{{ acceso_badge(n.tipo_acceso) }}
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

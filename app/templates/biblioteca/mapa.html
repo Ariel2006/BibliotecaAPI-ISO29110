@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Mapa de la familia{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div>
+    <p class="miga"><a href="{{ url_for('biblioteca.indice', familia=familia.id) }}">Biblioteca</a> › Mapa</p>
+    <h1>Mapa de la familia {{ familia.codigo }}</h1>
+    <p>Cada columna es un grupo de documentos dirigido a una audiencia. Haga clic (o use Tab + Enter) en una parte para abrir su ficha. Al pasar el cursor o el foco sobre una parte se resaltan sus normas vinculadas.</p>
+  </div>
+</div>
+
+<div class="mapa-env mapa">
+  <svg viewBox="0 0 {{ mapa.ancho }} {{ mapa.alto }}" role="group" aria-labelledby="titulo-mapa" xmlns="http://www.w3.org/2000/svg">
+    <title id="titulo-mapa">Mapa de las partes de {{ familia.codigo }} agrupadas por tipo de documento</title>
+    {% for col in mapa.columnas %}
+      <rect class="col-fondo" x="{{ col.x - 8 }}" y="8" width="{{ col.ancho + 16 }}" height="{{ mapa.alto - 12 }}" rx="12"></rect>
+      <text class="col-titulo" x="{{ col.x + col.ancho / 2 }}" y="40" text-anchor="middle">{{ col.numero }}. {{ col.nombre }}</text>
+    {% endfor %}
+    {% for a in mapa.aristas %}
+      <path class="arista rel-{{ a.origen }} rel-{{ a.destino }}" d="M {{ a.x1 }} {{ a.y1 }} C {{ a.x1 + 40 }} {{ a.y1 }}, {{ a.x2 - 40 }} {{ a.y2 }}, {{ a.x2 }} {{ a.y2 }}"></path>
+    {% endfor %}
+    {% set colores_acceso = {'gratuito': '#1e8449', 'pago': '#b9770e', 'institucional': '#2471a3'} %}
+    {% set etiquetas_acceso = {'gratuito': 'GRATUITO', 'pago': 'CATÁLOGO ISO', 'institucional': 'INSTITUCIONAL'} %}
+    {% for nodo in mapa.nodos %}
+      {% set n = nodo.norma %}
+      <a class="nodo" data-id="{{ n.id }}" href="{{ url_for('biblioteca.ficha', norma_id=n.id) }}" aria-label="{{ n.designacion }}: {{ n.titulo }}">
+        <rect x="{{ nodo.x }}" y="{{ nodo.y }}" width="{{ nodo.ancho }}" height="{{ nodo.alto }}"></rect>
+        <text class="cod" x="{{ nodo.x + 12 }}" y="{{ nodo.y + 21 }}">{{ n.codigo }}</text>
+        <text class="acc" x="{{ nodo.x + nodo.ancho - 10 }}" y="{{ nodo.y + 20 }}" text-anchor="end" fill="{{ colores_acceso.get(n.tipo_acceso, '#5b6470') }}">{{ etiquetas_acceso.get(n.tipo_acceso, '') }}</text>
+        <text class="tit" x="{{ nodo.x + 12 }}" y="{{ nodo.y + 39 }}">{{ n.titulo|truncate(32, True, '…') }}</text>
+        <text class="tit" x="{{ nodo.x + 12 }}" y="{{ nodo.y + 54 }}">Edición {{ n.edicion|anio }} · {{ n.total_items }} ítems</text>
+      </a>
+    {% endfor %}
+  </svg>
+  <style>
+    {% for nodo in mapa.nodos %}.mapa svg:has(.nodo[data-id="{{ nodo.norma.id }}"]:hover) .rel-{{ nodo.norma.id }}, .mapa svg:has(.nodo[data-id="{{ nodo.norma.id }}"]:focus) .rel-{{ nodo.norma.id }} { opacity: 1; stroke: #1d6b3c; stroke-width: 2.2; stroke-dasharray: none; }
+    {% endfor %}
+  </style>
+</div>
+
+<section class="tarjeta" style="margin-top:1rem">
+  <h2>Versión en texto del mapa</h2>
+  <div class="rejilla rejilla--4">
+    {% for cap in capitulos %}
+    <div>
+      <h3>{{ cap.numero }}. {{ cap.grupo.nombre if cap.grupo else 'Otros' }}</h3>
+      {% if cap.grupo and cap.grupo.audiencia %}<p class="tenue" style="font-size:.85rem">{{ cap.grupo.audiencia }}</p>{% endif %}
+      <ul>{% for n in cap.normas %}<li><a href="{{ url_for('biblioteca.ficha', norma_id=n.id) }}">{{ n.codigo }}</a> — {{ n.titulo }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
