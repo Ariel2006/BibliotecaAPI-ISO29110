@@ -1,0 +1,32 @@
+# Despliegue local con PostgreSQL: docker compose up --build  ->  http://localhost:8000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: isoguia
+      POSTGRES_USER: isoguia
+      POSTGRES_PASSWORD: isoguia
+    volumes:
+      - datos_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U isoguia"]
+      interval: 5s
+      retries: 10
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://isoguia:isoguia@db:5432/isoguia
+      SECRET_KEY: cambie-esta-clave-en-produccion
+      APP_ENV: produccion
+      # Sin HTTPS local, la cookie de sesión no puede marcarse como "Secure":
+      COOKIE_SEGURA: "0"
+    ports:
+      - "8000:8000"
+    volumes:
+      - evidencias:/app/instance/evidencias
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  datos_pg:
+  evidencias:
