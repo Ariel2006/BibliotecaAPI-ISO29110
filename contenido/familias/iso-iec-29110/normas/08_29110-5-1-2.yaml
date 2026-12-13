@@ -1,0 +1,355 @@
+codigo: 29110-5-1-2
+grupo: guias
+orden: 8
+designacion: ISO/IEC 29110-5-1-2:2025
+titulo: Guía del Perfil Básico
+titulo_oficial: Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-1-2. Software engineering guidelines for the generic Basic profile
+edicion: "2025 (1.ª edición como norma internacional, febrero de 2025)"
+edicion_referencia: "La guía de la actividad cita ISO/IEC TR 29110-5-1-2:2011, retirado el 18 de febrero de 2025 al publicarse la edición 2025."
+tipo_documento: Norma internacional (IS); antes informe técnico (TR)
+tipo: Guías
+audiencia: VSE que desarrollan un solo producto con un solo equipo de trabajo, en proyectos con acuerdo externo o interno, y cuyo software no es crítico para la seguridad.
+perfiles_relacionados: Perfil Básico del grupo genérico (especificado en ISO/IEC 29110-4-1); base del Perfil Intermedio y de la guía ágil 5-4.
+palabras_clave: perfil básico, gestión del proyecto, implementación de software, GP, IS, enunciado del trabajo, plan del proyecto, acta de aceptación, configuración de software, trazabilidad, pruebas
+proposito: |
+  Explicar cómo aplicar el Perfil Básico mediante dos procesos —Gestión del Proyecto (GP) e Implementación de Software (IS)— en VSE que desarrollan un producto con un único equipo (ISO/IEC, 2025d).
+introduccion: |
+  La guía del Perfil Básico es el documento más usado de la serie. Describe las actividades, tareas, roles y productos de trabajo con los que una VSE puede gestionar un proyecto y construir software de manera ordenada, sin la carga de una norma de ciclo de vida completa (ISO/IEC, 2025d; Laporte, 2016).
+
+  El proyecto empieza con un **Enunciado del trabajo** que entrega el cliente. El proceso de **Gestión del Proyecto** planifica, ejecuta, evalúa y cierra el proyecto (actividades GP.1 a GP.4), y el proceso de **Implementación de Software** recorre el inicio, el análisis de requisitos, el diseño, la construcción, la integración y pruebas, y la entrega (actividades IS.1 a IS.6). El resultado es una **Configuración de software** aceptada por el cliente (ISO/IEC, 2011, 2025d).
+
+  Los roles que intervienen son el gestor del proyecto (GP), el líder técnico (LT), el analista (AN), el diseñador (DIS), el programador (PR), el equipo de trabajo (ET) y el cliente (CL). La guía se aplica a VSE que no desarrollan software crítico para la seguridad (ISO/IEC, 2025d).
+
+  En febrero de 2025 la guía se publicó como norma internacional y reemplazó al informe técnico de 2011 que cita la guía de la actividad. El catálogo de ISO muestra la nueva edición sin costo (ISO/IEC, 2025d).
+
+  **Sobre la lista de verificación.** Los ítems siguen la estructura de actividades y tareas de la guía del Perfil Básico (ISO/IEC, 2011) y están redactados con palabras propias del autor. Los marcados con ★ corresponden a los ítems mínimos de la Tabla 7 de la guía de la actividad. Se recomienda contrastarlos con la edición 2025, que conserva los procesos GP e IS.
+contenido_principal: |
+  - Condiciones de uso del perfil: un producto, un equipo, proyecto con acuerdo externo o interno, software no crítico.
+  - Proceso de Gestión del Proyecto: GP.1 Planificación, GP.2 Ejecución del plan, GP.3 Evaluación y control, GP.4 Cierre.
+  - Proceso de Implementación de Software: IS.1 Inicio, IS.2 Análisis de requisitos, IS.3 Diseño arquitectónico y detallado, IS.4 Construcción, IS.5 Integración y pruebas, IS.6 Entrega del producto.
+  - Roles, productos de trabajo (plan, especificación, diseño, trazabilidad, informe de pruebas, acta de aceptación…) y su ciclo de estados.
+  - Relación de las tareas con los objetivos que exige la especificación del perfil (ISO/IEC 29110-4-1).
+enlace_oficial: https://www.iso.org/standard/82669.html
+tipo_acceso: gratuito
+nota_acceso: La edición 2025 figura con precio CHF 0 en el catálogo de ISO (consultado el 8 de diciembre de 2026). El TR de 2011 que cita la guía fue retirado (https://www.iso.org/standard/51153.html).
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2025d). ISO/IEC 29110-5-1-2:2025 Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-1-2: Software engineering guidelines for the generic Basic profile. International Organization for Standardization. https://www.iso.org/standard/82669.html
+  ISO/IEC. (2011). ISO/IEC TR 29110-5-1-2:2011 Software engineering — Lifecycle profiles for very small entities (VSEs) — Part 5-1-2: Management and engineering guide: Generic profile group: Basic profile. International Organization for Standardization. https://www.iso.org/standard/51153.html
+  Laporte, C. Y. (2016). ISO/IEC 29110: Normas y guías de ingeniería de software y sistemas para entidades muy pequeñas [Presentación]. Convención Informática 2016, La Habana, Cuba.
+relacionadas: [29110-4-1, 29110-5-1-1, 29110-5-1-3, 29110-5-4, 29110-3-1, 29110-5-6-2]
+apartados:
+  # ------------------------------------------------------------ Gestión del Proyecto
+  - codigo: GP.1
+    nombre: Planificación del proyecto
+    proceso: Gestión del Proyecto (GP)
+    descripcion: "Se elabora y acuerda el Plan del proyecto a partir del Enunciado del trabajo. ★ = ítem mínimo de la Tabla 7 de la guía."
+    items:
+      - codigo: GP.1.1
+        enunciado: "★ Se revisó el Enunciado del trabajo y se identificaron los entregables que pide el cliente."
+        producto_esperado: Enunciado del trabajo [revisado]
+        rol: GP, LT
+      - codigo: GP.1.2
+        enunciado: "★ Se definieron con el cliente las instrucciones de entrega de cada entregable."
+        producto_esperado: Plan del proyecto (instrucciones de entrega)
+        rol: GP, CL
+      - codigo: GP.1.3
+        enunciado: Se identificaron y documentaron las tareas necesarias para producir los entregables, incluidas las de verificación, validación y revisión con el cliente y el equipo.
+        producto_esperado: Plan del proyecto (lista de tareas)
+        rol: GP, LT
+      - codigo: GP.1.4
+        enunciado: Se estimó la duración de cada tarea.
+        producto_esperado: Plan del proyecto (estimaciones)
+        rol: GP, LT
+      - codigo: GP.1.5
+        enunciado: Se identificaron los recursos humanos, materiales, herramientas, estándares y la capacitación que necesita el equipo, con las fechas en que se requieren.
+        producto_esperado: Plan del proyecto (recursos)
+        rol: GP, LT
+      - codigo: GP.1.6
+        enunciado: Se estableció la composición del equipo de trabajo con sus roles y responsabilidades.
+        producto_esperado: Composición del equipo de trabajo
+        rol: GP
+      - codigo: GP.1.7
+        enunciado: Se elaboró el calendario de tareas con fechas de inicio y fin, considerando dependencias y recursos asignados.
+        producto_esperado: Calendario de tareas del proyecto
+        rol: GP
+      - codigo: GP.1.8
+        enunciado: Se calcularon y documentaron el esfuerzo y el costo estimados del proyecto.
+        producto_esperado: Plan del proyecto (esfuerzo y costo)
+        rol: GP
+      - codigo: GP.1.9
+        enunciado: Se identificaron y documentaron los riesgos que pueden afectar al proyecto.
+        producto_esperado: Plan del proyecto (riesgos)
+        rol: GP, LT
+      - codigo: GP.1.10
+        enunciado: Se documentó la estrategia de control de versiones.
+        producto_esperado: Plan del proyecto (estrategia de control de versiones)
+        rol: GP, LT
+      - codigo: GP.1.11
+        enunciado: "★ Existe un Plan del proyecto que integra tareas, estimaciones, calendario, recursos, riesgos y estrategia de control de versiones."
+        producto_esperado: Plan del proyecto aprobado
+        rol: GP
+      - codigo: GP.1.12
+        enunciado: El plan incluye la descripción del producto, el alcance, los objetivos y los entregables.
+        producto_esperado: Plan del proyecto
+        rol: GP
+      - codigo: GP.1.13
+        enunciado: El plan se verificó con los miembros del equipo para lograr un entendimiento común y su compromiso.
+        producto_esperado: Resultados de verificación del plan
+        rol: GP, ET
+      - codigo: GP.1.14
+        enunciado: El cliente revisó y aceptó el plan, comprobando que coincide con el Enunciado del trabajo.
+        producto_esperado: Plan del proyecto aceptado; acta de reunión
+        rol: GP, CL
+      - codigo: GP.1.15
+        enunciado: Se creó el repositorio del proyecto siguiendo la estrategia de control de versiones.
+        producto_esperado: Repositorio del proyecto
+        rol: LT
+  - codigo: GP.2
+    nombre: Ejecución del plan del proyecto
+    proceso: Gestión del Proyecto (GP)
+    descripcion: Se ejecuta el plan, se registran avances y acuerdos y se protege el repositorio.
+    items:
+      - codigo: GP.2.1
+        enunciado: "★ Se da seguimiento a la ejecución del plan y los datos reales se registran en reportes de avance."
+        producto_esperado: Registro de estado del progreso (reportes de avance)
+        rol: GP, ET
+      - codigo: GP.2.2
+        enunciado: Cada solicitud de cambio se analiza según su impacto en costo, calendario y aspectos técnicos antes de decidir.
+        producto_esperado: Solicitudes de cambio (evaluadas)
+        rol: GP, LT
+      - codigo: GP.2.3
+        enunciado: "★ Se realizan reuniones de revisión con el equipo, se tratan problemas y riesgos y los acuerdos se registran y siguen hasta su cierre."
+        producto_esperado: Actas de reunión del equipo
+        rol: GP, ET
+      - codigo: GP.2.4
+        enunciado: "★ Se realizan reuniones de revisión con el cliente y los acuerdos se registran y siguen hasta su cierre."
+        producto_esperado: Actas de reunión con el cliente
+        rol: GP, CL
+      - codigo: GP.2.5
+        enunciado: "★ El repositorio del proyecto tiene respaldo periódico según la estrategia de control de versiones."
+        producto_esperado: Respaldo del repositorio
+        rol: GP, LT
+      - codigo: GP.2.6
+        enunciado: Cuando fue necesario, el repositorio se recuperó a partir de su respaldo.
+        producto_esperado: Repositorio recuperado (si aplica)
+        rol: GP, LT
+  - codigo: GP.3
+    nombre: Evaluación y control del proyecto
+    proceso: Gestión del Proyecto (GP)
+    descripcion: Se compara lo real con lo planificado y se toman acciones.
+    items:
+      - codigo: GP.3.1
+        enunciado: "★ Se compara el avance real con el plan (tareas, resultados, recursos, costo, tiempo y riesgos)."
+        producto_esperado: Registro de estado del progreso
+        rol: GP
+      - codigo: GP.3.2
+        enunciado: "★ Ante desviaciones, problemas o riesgos se definen acciones correctivas, se registran y se siguen hasta su cierre."
+        producto_esperado: Registro de correcciones (acciones correctivas)
+        rol: GP, ET
+      - codigo: GP.3.3
+        enunciado: "★ Los cambios a los requisitos o al plan se registran como solicitudes de cambio con su estado (propuesta, evaluada, aceptada)."
+        producto_esperado: Solicitudes de cambio
+        rol: GP, CL
+  - codigo: GP.4
+    nombre: Cierre del proyecto
+    proceso: Gestión del Proyecto (GP)
+    descripcion: Se formaliza la terminación y se actualiza el repositorio.
+    items:
+      - codigo: GP.4.1
+        enunciado: "★ El cliente firma el acta de aceptación al cierre del proyecto, conforme a las instrucciones de entrega."
+        producto_esperado: Acta de aceptación
+        rol: GP, CL
+      - codigo: GP.4.2
+        enunciado: El repositorio del proyecto se actualizó al cierre.
+        producto_esperado: Repositorio del proyecto actualizado
+        rol: GP, LT
+  # ------------------------------------------------------ Implementación de Software
+  - codigo: IS.1
+    nombre: Inicio de la implementación
+    proceso: Implementación de Software (IS)
+    items:
+      - codigo: IS.1.1
+        enunciado: "★ El equipo revisó el Plan del proyecto al iniciar la implementación para lograr un entendimiento común."
+        producto_esperado: Acta de reunión
+        rol: LT, ET
+      - codigo: IS.1.2
+        enunciado: Se preparó o actualizó el entorno de implementación (herramientas, lenguajes, configuración).
+        producto_esperado: Entorno de implementación configurado
+        rol: LT, ET
+  - codigo: IS.2
+    nombre: Análisis de requisitos de software
+    proceso: Implementación de Software (IS)
+    items:
+      - codigo: IS.2.1
+        enunciado: Las tareas de análisis se asignaron a los miembros del equipo según su rol y el plan vigente.
+        producto_esperado: Plan del proyecto (asignaciones)
+        rol: LT
+      - codigo: IS.2.2
+        enunciado: Se documentó o actualizó la Especificación de requisitos a partir de las fuentes de información (cliente, usuarios, sistemas previos, documentos).
+        producto_esperado: Especificación de requisitos
+        rol: AN, CL
+      - codigo: IS.2.3
+        enunciado: "★ Se verificó la Especificación de requisitos: es correcta, comprobable, completa, sin ambigüedades ni contradicciones."
+        producto_esperado: Resultados de verificación
+        rol: AN
+      - codigo: IS.2.4
+        enunciado: "★ El cliente validó la Especificación de requisitos, incluida la usabilidad de la interfaz."
+        producto_esperado: Especificación de requisitos [validada]; resultados de validación
+        rol: CL, AN
+      - codigo: IS.2.5
+        enunciado: Se preparó la versión preliminar de la documentación de usuario, cuando corresponde.
+        producto_esperado: Documentación de usuario del software (preliminar)
+        rol: AN
+      - codigo: IS.2.6
+        enunciado: Se verificó la documentación de usuario preliminar, cuando corresponde.
+        producto_esperado: Resultados de verificación
+        rol: AN
+      - codigo: IS.2.7
+        enunciado: La Especificación de requisitos y la documentación de usuario se incorporaron a la Configuración de software en el repositorio.
+        producto_esperado: Configuración de software
+        rol: LT
+  - codigo: IS.3
+    nombre: Diseño arquitectónico y detallado
+    proceso: Implementación de Software (IS)
+    items:
+      - codigo: IS.3.1
+        enunciado: Las tareas de diseño se asignaron según el rol y el plan vigente.
+        producto_esperado: Plan del proyecto (asignaciones)
+        rol: LT
+      - codigo: IS.3.2
+        enunciado: Los diseñadores revisaron y comprenden la Especificación de requisitos.
+        producto_esperado: Especificación de requisitos revisada
+        rol: DIS
+      - codigo: IS.3.3
+        enunciado: "★ Existe un diseño de arquitectura y un diseño detallado de componentes e interfaces, trazable a los requisitos."
+        producto_esperado: Diseño de software; registro (matriz) de trazabilidad
+        rol: DIS, LT
+      - codigo: IS.3.4
+        enunciado: Se verificó que el diseño sea correcto, factible y coherente con los requisitos, y que la trazabilidad sea adecuada.
+        producto_esperado: Resultados de verificación
+        rol: DIS, AN
+      - codigo: IS.3.5
+        enunciado: Se elaboraron casos y procedimientos de prueba de integración basados en los requisitos y el diseño.
+        producto_esperado: Casos y procedimientos de prueba
+        rol: DIS, PR
+      - codigo: IS.3.6
+        enunciado: Se verificó la coherencia entre requisitos, diseño y casos de prueba.
+        producto_esperado: Resultados de verificación
+        rol: AN
+      - codigo: IS.3.7
+        enunciado: La trazabilidad se actualizó incorporando los casos y procedimientos de prueba.
+        producto_esperado: Registro de trazabilidad
+        rol: DIS
+      - codigo: IS.3.8
+        enunciado: El diseño y la trazabilidad se incorporaron a la línea base, y los casos de prueba al repositorio.
+        producto_esperado: Configuración de software
+        rol: LT
+  - codigo: IS.4
+    nombre: Construcción del software
+    proceso: Implementación de Software (IS)
+    items:
+      - codigo: IS.4.1
+        enunciado: Las tareas de construcción se asignaron según el rol y el plan vigente.
+        producto_esperado: Plan del proyecto (asignaciones)
+        rol: LT
+      - codigo: IS.4.2
+        enunciado: Los programadores comprenden el diseño detallado que van a implementar.
+        producto_esperado: Diseño de software revisado
+        rol: PR
+      - codigo: IS.4.3
+        enunciado: Los componentes de software se construyeron o actualizaron según el diseño detallado.
+        producto_esperado: Componentes de software
+        rol: PR
+      - codigo: IS.4.4
+        enunciado: "★ Los componentes se construyeron con pruebas unitarias diseñadas y aplicadas."
+        producto_esperado: Componentes; resultados de pruebas unitarias
+        rol: PR
+      - codigo: IS.4.5
+        enunciado: Los defectos se corrigieron hasta superar las pruebas unitarias (criterio de salida).
+        producto_esperado: Componentes corregidos; resultados de pruebas
+        rol: PR
+      - codigo: IS.4.6
+        enunciado: La trazabilidad se actualizó con los componentes construidos o modificados.
+        producto_esperado: Registro de trazabilidad
+        rol: PR
+      - codigo: IS.4.7
+        enunciado: Los componentes y la trazabilidad se incorporaron a la línea base de la Configuración de software.
+        producto_esperado: Configuración de software
+        rol: LT
+  - codigo: IS.5
+    nombre: Integración y pruebas del software
+    proceso: Implementación de Software (IS)
+    items:
+      - codigo: IS.5.1
+        enunciado: Las tareas de integración y pruebas se asignaron según el rol y el plan vigente.
+        producto_esperado: Plan del proyecto (asignaciones)
+        rol: LT
+      - codigo: IS.5.2
+        enunciado: El equipo comprende los casos y procedimientos de prueba y preparó el entorno de pruebas.
+        producto_esperado: Entorno de pruebas
+        rol: PR, ET
+      - codigo: IS.5.3
+        enunciado: El software se integró a partir de sus componentes y se ajustaron los casos de prueba cuando fue necesario.
+        producto_esperado: Software integrado
+        rol: PR
+      - codigo: IS.5.4
+        enunciado: "★ Se ejecutaron pruebas de integración siguiendo los casos y procedimientos, y sus resultados se documentaron en el informe de pruebas."
+        producto_esperado: Casos y procedimientos de prueba; informe de pruebas
+        rol: PR, ET
+      - codigo: IS.5.5
+        enunciado: Los defectos se corrigieron y se repitieron las pruebas (regresión) hasta cumplir el criterio de salida.
+        producto_esperado: Informe de pruebas actualizado
+        rol: PR
+      - codigo: IS.5.6
+        enunciado: La trazabilidad se actualizó, cuando correspondía.
+        producto_esperado: Registro de trazabilidad
+        rol: PR
+      - codigo: IS.5.7
+        enunciado: Se elaboró o actualizó la guía de operación del producto, cuando corresponde.
+        producto_esperado: Guía de operación del producto
+        rol: DIS
+      - codigo: IS.5.8
+        enunciado: Se verificó la guía de operación del producto, cuando corresponde.
+        producto_esperado: Resultados de verificación
+        rol: DIS
+      - codigo: IS.5.9
+        enunciado: Se elaboró o actualizó la documentación de usuario del software.
+        producto_esperado: Documentación de usuario del software
+        rol: DIS, PR
+      - codigo: IS.5.10
+        enunciado: Se verificó la documentación de usuario del software.
+        producto_esperado: Resultados de verificación
+        rol: AN
+      - codigo: IS.5.11
+        enunciado: El software, los casos de prueba, la trazabilidad, el informe de pruebas y las guías se incorporaron a la línea base.
+        producto_esperado: Configuración de software
+        rol: LT
+  - codigo: IS.6
+    nombre: Entrega del producto
+    proceso: Implementación de Software (IS)
+    items:
+      - codigo: IS.6.1
+        enunciado: Las tareas de entrega se asignaron según el rol y el plan vigente.
+        producto_esperado: Plan del proyecto (asignaciones)
+        rol: LT
+      - codigo: IS.6.2
+        enunciado: El equipo revisó la Configuración de software que se va a entregar.
+        producto_esperado: Configuración de software revisada
+        rol: LT
+      - codigo: IS.6.3
+        enunciado: Se elaboró o actualizó la documentación de mantenimiento.
+        producto_esperado: Documentación de mantenimiento
+        rol: DIS
+      - codigo: IS.6.4
+        enunciado: Se verificó la documentación de mantenimiento.
+        producto_esperado: Resultados de verificación
+        rol: LT
+      - codigo: IS.6.5
+        enunciado: La documentación de mantenimiento se incorporó a la línea base de la Configuración de software.
+        producto_esperado: Configuración de software
+        rol: LT
+      - codigo: IS.6.6
+        enunciado: "★ Se entregó la Configuración de software con la guía de usuario y la documentación de mantenimiento, según las instrucciones de entrega."
+        producto_esperado: Configuración de software; guías
+        rol: LT, GP

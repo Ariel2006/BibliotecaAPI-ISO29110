@@ -1,0 +1,70 @@
+codigo: 29110-5-6-1
+grupo: guias
+orden: 13
+designacion: ISO/IEC TR 29110-5-6-1:2015
+titulo: Ingeniería de sistemas — Guía del Perfil de Entrada
+titulo_oficial: Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 5-6-1. Systems engineering — Management and engineering guide. Generic profile group. Entry profile
+edicion: "2015 (1.ª edición, diciembre de 2015); nueva edición como norma internacional en publicación"
+edicion_referencia: "La guía de la actividad agrupa 5-6-1 (2015) y 5-6-2 (2014) en una fila; el sistema las registra como dos fichas."
+tipo_documento: Informe técnico (TR)
+tipo: Guías
+audiencia: VSE que desarrollan sistemas no críticos —productos que combinan hardware y software—, en proyectos pequeños o en sus inicios.
+perfiles_relacionados: Perfil de Entrada para ingeniería de sistemas (especificado en ISO/IEC 29110-4-6); para software independiente se recomienda la guía 5-1-1.
+palabras_clave: ingeniería de sistemas, hardware y software, perfil de entrada, definición y realización del sistema, adquirente
+proposito: |
+  Guiar a la VSE en la gestión y la ingeniería de proyectos de desarrollo de sistemas no críticos aplicando el Perfil de Entrada (ISO/IEC, 2015b).
+introduccion: |
+  Las Partes 5-6 trasladan la lógica de la serie a la ingeniería de sistemas, es decir, a productos donde conviven hardware, software y otros elementos. La guía del Perfil de Entrada aplica a proyectos de desarrollo de sistemas no críticos y se apoya en dos procesos: gestión del proyecto y definición y realización del sistema (ISO/IEC, 2015b).
+
+  Entre los beneficios que plantea están acordar con el adquirente los requisitos del proyecto y los productos esperados, y seguir una gestión disciplinada que dé visibilidad y permita corregir desviaciones (ISO/IEC, 2015b).
+
+  Es una guía independiente: no pretende que la VSE implemente con ella el perfil normalizado. Para VSE que solo desarrollan software, la recomendación es usar la guía 5-1-1 (ISO/IEC, 2015b). El catálogo de ISO la ofrece sin costo y anuncia una nueva edición como norma internacional.
+contenido_principal: |
+  - Proceso de gestión del proyecto adaptado a sistemas.
+  - Proceso de definición y realización del sistema.
+  - Relación con el adquirente: requisitos del proyecto y productos esperados acordados.
+  - Orientación para proyectos de sistemas no críticos de VSE.
+enlace_oficial: https://www.iso.org/standard/66342.html
+tipo_acceso: gratuito
+nota_acceso: Figura con precio CHF 0 en el catálogo de ISO (consultado el 8 de diciembre de 2026). Nueva edición en preparación (https://www.iso.org/standard/86341.html).
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2015b). ISO/IEC TR 29110-5-6-1:2015 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 5-6-1: Systems engineering — Management and engineering guide: Generic profile group: Entry profile. International Organization for Standardization. https://www.iso.org/standard/66342.html
+relacionadas: [29110-5-6-2, 29110-5-1-1]
+apartados:
+  - codigo: GP.1
+    nombre: Gestión del proyecto de sistemas
+    proceso: Gestión del Proyecto (GP)
+    items:
+      - codigo: GP.1.1
+        enunciado: Los requisitos del proyecto y los productos esperados se acordaron con el adquirente.
+        producto_esperado: Acuerdo o enunciado del trabajo aceptado
+        rol: GP, Adquirente
+      - codigo: GP.1.2
+        enunciado: Existe un plan del proyecto con tareas, responsables, calendario y recursos.
+        producto_esperado: Plan del proyecto
+        rol: GP
+      - codigo: GP.1.3
+        enunciado: El avance se revisa con el adquirente y las desviaciones se corrigen con acciones registradas.
+        producto_esperado: Registros de avance y acciones correctivas
+        rol: GP
+  - codigo: DR.1
+    nombre: Definición y realización del sistema
+    proceso: Definición y Realización del Sistema (DR)
+    items:
+      - codigo: DR.1.1
+        enunciado: Se documentaron los requisitos de las partes interesadas y los requisitos del sistema.
+        producto_esperado: Especificación de requisitos del sistema
+        rol: Analista de sistemas
+      - codigo: DR.1.2
+        enunciado: Se definió la arquitectura del sistema identificando sus elementos de hardware, software y otros.
+        producto_esperado: Descripción de la arquitectura del sistema
+        rol: Diseñador de sistemas
+      - codigo: DR.1.3
+        enunciado: Los elementos se integraron y el sistema se verificó frente a sus requisitos.
+        producto_esperado: Informe de integración y verificación
+        rol: Equipo de trabajo
+      - codigo: DR.1.4
+        enunciado: El sistema se validó con el adquirente y se entregó con su documentación.
+        producto_esperado: Acta de aceptación y documentación del sistema
+        rol: GP, Adquirente

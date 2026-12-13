@@ -1,0 +1,66 @@
+codigo: 29110-2-1
+grupo: perfiles
+orden: 3
+designacion: ISO/IEC 29110-2-1:2015
+titulo: Marco y taxonomía de perfiles
+titulo_oficial: Software engineering — Lifecycle profiles for very small entities (VSEs) — Part 2-1. Framework and taxonomy
+edicion: "2015 (1.ª edición, noviembre de 2015; confirmada en 2021)"
+tipo_documento: Norma internacional (IS)
+tipo: Perfiles
+audiencia: Autores y revisores de perfiles normalizados, autores de otras partes de la serie y de otros perfiles para VSE; no está pensada para que la VSE la aplique directamente.
+perfiles_relacionados: Define cómo se construyen todos los perfiles y grupos de perfiles (incluido el grupo genérico).
+palabras_clave: marco, taxonomía, perfil normalizado, grupo de perfiles, normas base, productores de normas
+proposito: |
+  Establecer las reglas con las que se definen los perfiles para VSE y los conceptos comunes de ingeniería de software y de sistemas que comparten todos ellos (ISO/IEC, 2015a).
+introduccion: |
+  Esta parte funciona como el «manual de construcción» de la serie. Indica cómo se arma un perfil a partir de elementos de normas existentes y cómo se agrupan los perfiles en grupos según las características de las VSE a las que se dirigen (ISO/IEC, 2015a).
+
+  Su público es técnico: quienes redactan o revisan perfiles y quienes escriben otras partes de la serie. Para una VSE su valor está en entender por qué el perfil que adopta contiene ciertos procesos y no otros, y en saber que los procesos de la serie no impiden usar procesos adicionales que la organización considere útiles (ISO/IEC, 2015a; Laporte, 2016).
+
+  La norma se revisó y confirmó en 2021, por lo que la edición de 2015 sigue vigente. Se adquiere en el catálogo de ISO (ISO/IEC, 2015a).
+contenido_principal: |
+  - Conceptos de perfil, grupo de perfiles y perfil normalizado.
+  - Relación entre los perfiles y las normas base del ciclo de vida de software y de sistemas.
+  - Taxonomía de perfiles y criterios para ubicar un perfil en ella.
+  - Estructura que deben seguir los documentos de especificación de perfiles y las guías.
+enlace_oficial: https://www.iso.org/standard/62712.html
+tipo_acceso: pago
+nota_acceso: Documento de pago en el catálogo de ISO (precio publicado al 8 de diciembre de 2026). No se almacena copia en el sistema.
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2015a). ISO/IEC 29110-2-1:2015 Software engineering — Lifecycle profiles for very small entities (VSEs) — Part 2-1: Framework and taxonomy. International Organization for Standardization. https://www.iso.org/standard/62712.html
+  Laporte, C. Y. (2016). ISO/IEC 29110: Normas y guías de ingeniería de software y sistemas para entidades muy pequeñas [Presentación]. Convención Informática 2016, La Habana, Cuba.
+relacionadas: [29110-1-1, 29110-4-1]
+apartados:
+  - codigo: MT.1
+    nombre: Comprensión del marco de perfiles
+    proceso: Conocimiento y preparación de la organización
+    items:
+      - codigo: MT.1.1
+        enunciado: Se identificó el grupo de perfiles aplicable a la organización (grupo genérico para productos no críticos).
+        producto_esperado: Nota de selección del grupo de perfiles
+        rol: GP
+      - codigo: MT.1.2
+        enunciado: El líder técnico comprende la relación entre el perfil adoptado y las normas base de las que proviene.
+        producto_esperado: Resumen de normas base y elementos tomados
+        rol: LT
+      - codigo: MT.1.3
+        enunciado: Se usa la taxonomía para ubicar qué documentos de la serie corresponden a cada audiencia de la organización.
+        producto_esperado: Mapa de documentos por audiencia
+        rol: GP
+  - codigo: MT.2
+    nombre: Adaptación y herramientas
+    proceso: Conocimiento y preparación de la organización
+    items:
+      - codigo: MT.2.1
+        enunciado: Si la organización añade procesos propios al perfil, los documenta sin contradecir los requisitos del perfil.
+        producto_esperado: Descripción de procesos adicionales
+        rol: LT
+      - codigo: MT.2.2
+        enunciado: Las herramientas o plantillas internas indican qué elementos del perfil soportan.
+        producto_esperado: Matriz herramienta–elemento del perfil
+        rol: LT
+      - codigo: MT.2.3
+        enunciado: Los términos del marco se incorporaron al glosario del proyecto de forma coherente con la Parte 1-2.
+        producto_esperado: Glosario del proyecto
+        rol: AN

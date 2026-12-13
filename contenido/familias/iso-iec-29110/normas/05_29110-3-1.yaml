@@ -1,0 +1,70 @@
+codigo: 29110-3-1
+grupo: evaluacion-certificacion
+orden: 5
+designacion: ISO/IEC TR 29110-3-1:2020
+titulo: Guía de evaluación de procesos
+titulo_oficial: Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 3-1. Process assessment guidelines
+edicion: "2020 (2.ª edición, abril de 2020)"
+edicion_referencia: "La guía de la actividad indica 2020 y acceso «Verificar»."
+tipo_documento: Informe técnico (TR)
+tipo: Evaluación y certificación
+audiencia: Principalmente quienes evalúan los procesos de una VSE; también quienes desarrollan métodos y herramientas de evaluación, y las VSE que se preparan para ser evaluadas.
+perfiles_relacionados: Aplicable a todos los perfiles de VSE.
+palabras_clave: evaluación de procesos, capacidad, evaluador, ISO/IEC 33002, determinación de capacidad del proveedor, mejora
+proposito: |
+  Definir las pautas para evaluar los procesos de una VSE frente al propósito de los perfiles definidos, de manera compatible con ISO/IEC 33002 (ISO/IEC, 2020).
+introduccion: |
+  La Parte 3-1 explica cómo evaluar los procesos de una VSE. Es aplicable a todos los perfiles y es compatible con los requisitos de evaluación de procesos de ISO/IEC 33002 (ISO/IEC, 2020).
+
+  El documento contempla dos usos principales: la evaluación para conocer la capacidad de los procesos que la organización ya implementa (con fines de mejora), y la evaluación que un cliente solicita a un tercero para conocer la capacidad de un proveedor de desarrollo o mantenimiento (ISO/IEC, 2020).
+
+  La edición de 2020 revisó técnicamente la primera edición de 2015 e incluye un modelo ejemplar de evaluación de procesos del ciclo de vida de software para VSE. En el catálogo de ISO figura como documento de pago, por lo que el sistema solo enlaza a su ficha oficial (ISO/IEC, 2020).
+contenido_principal: |
+  - Marco de evaluación de procesos aplicable a los perfiles de VSE.
+  - Usos de la evaluación: mejora interna y determinación de la capacidad de un proveedor.
+  - Requisitos y pasos para planificar y realizar una evaluación en una VSE.
+  - Anexo con un modelo ejemplar de evaluación de procesos para software.
+enlace_oficial: https://www.iso.org/standard/71951.html
+tipo_acceso: pago
+nota_acceso: La guía pide verificar su disponibilidad gratuita; al 8 de diciembre de 2026 el catálogo de ISO la muestra con precio, por lo que se registra como documento de pago.
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2020). ISO/IEC TR 29110-3-1:2020 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 3-1: Process assessment guidelines. International Organization for Standardization. https://www.iso.org/standard/71951.html
+relacionadas: [29110-3-2, 29110-4-1, 29110-5-1-2]
+apartados:
+  - codigo: EV.1
+    nombre: Planificación de la evaluación
+    proceso: Preparación para la evaluación de procesos
+    items:
+      - codigo: EV.1.1
+        enunciado: Se definió el propósito de la evaluación (mejora interna o determinación de la capacidad del proveedor) y su alcance (perfil, procesos y proyectos).
+        producto_esperado: Plan de evaluación (propósito y alcance)
+        rol: GP
+      - codigo: EV.1.2
+        enunciado: Se designó un evaluador competente e independiente del proyecto evaluado.
+        producto_esperado: Designación del evaluador y evidencia de su competencia
+        rol: GP
+      - codigo: EV.1.3
+        enunciado: Existe un plan de evaluación con cronograma, participantes y evidencias que se revisarán.
+        producto_esperado: Plan de evaluación aprobado
+        rol: GP, LT
+  - codigo: EV.2
+    nombre: Ejecución y resultados
+    proceso: Preparación para la evaluación de procesos
+    items:
+      - codigo: EV.2.1
+        enunciado: Se reunieron los productos de trabajo de al menos un proyecto representativo como evidencia objetiva.
+        producto_esperado: Carpeta de evidencias del proyecto
+        rol: LT, ET
+      - codigo: EV.2.2
+        enunciado: Se realizaron entrevistas y revisiones documentales y se registraron los hallazgos por proceso.
+        producto_esperado: Registro de hallazgos
+        rol: GP, ET
+      - codigo: EV.2.3
+        enunciado: Se obtuvo un informe con fortalezas, debilidades y el resultado de cada proceso evaluado.
+        producto_esperado: Informe de evaluación
+        rol: GP
+      - codigo: EV.2.4
+        enunciado: A partir de los hallazgos se definió y aprobó un plan de mejora con responsables y fechas.
+        producto_esperado: Plan de mejora
+        rol: GP

@@ -1,0 +1,64 @@
+codigo: 29110-5-1-4
+grupo: guias
+orden: 10
+designacion: ISO/IEC TR 29110-5-1-4:2018
+titulo: Guía del Perfil Avanzado
+titulo_oficial: Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 5-1-4. Software engineering — Management and engineering guidelines. Generic profile group. Advanced profile
+edicion: "2018 (1.ª edición, abril de 2018)"
+tipo_documento: Informe técnico (TR)
+tipo: Guías
+audiencia: VSE que desarrollan software no crítico y quieren sostenerse y crecer como negocio independiente y competitivo.
+perfiles_relacionados: Perfil Avanzado, cuarto y último perfil de la hoja de ruta del grupo genérico (Entrada, Básico, Intermedio, Avanzado).
+palabras_clave: perfil avanzado, crecimiento, sostenibilidad, negocio, estrategia, mejora de procesos
+proposito: |
+  Completar la hoja de ruta del grupo genérico con prácticas que ayudan a la VSE a sostenerse y crecer como negocio (ISO/IEC, 2018c).
+introduccion: |
+  El Perfil Avanzado es el cuarto peldaño de la hoja de ruta de software (Entrada, Básico, Intermedio y Avanzado). Sus pautas se aplican a VSE que desarrollan software no crítico y cuyos requisitos están especificados en ISO/IEC 29110-4-1 (ISO/IEC, 2018c).
+
+  Según la guía de la actividad, este perfil se ocupa del crecimiento y la sostenibilidad de la VSE como negocio. Por ello agrega, sobre la base del Perfil Intermedio, prácticas de gestión del negocio con una mirada de largo plazo (ISO/IEC, 2018c).
+
+  Al igual que la guía del Perfil Intermedio, remite a la guía de prestación de servicios cuando la VSE ofrece servicios después de entregar el software. Se adquiere en el catálogo de ISO.
+contenido_principal: |
+  - Prácticas de gestión del negocio orientadas a la sostenibilidad y al crecimiento.
+  - Gestión de proyectos e implementación de software heredadas de los perfiles anteriores.
+  - Relación con la guía de prestación de servicios para el soporte posterior a la entrega.
+enlace_oficial: https://www.iso.org/standard/72898.html
+tipo_acceso: pago
+nota_acceso: La guía de la actividad pide verificar su disponibilidad gratuita; al 8 de diciembre de 2026 el catálogo de ISO la muestra con precio.
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2018c). ISO/IEC TR 29110-5-1-4:2018 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 5-1-4: Software engineering — Management and engineering guidelines: Generic profile group: Advanced profile. International Organization for Standardization. https://www.iso.org/standard/72898.html
+relacionadas: [29110-5-1-3, 29110-5-3, 29110-4-1]
+apartados:
+  - codigo: AV.1
+    nombre: Estrategia y sostenibilidad del negocio
+    proceso: Gestión del Negocio
+    items:
+      - codigo: AV.1.1
+        enunciado: Existe un plan estratégico con objetivos de crecimiento medibles y revisados periódicamente.
+        producto_esperado: Plan estratégico y su revisión
+        rol: Gerencia
+      - codigo: AV.1.2
+        enunciado: La cartera de clientes y proyectos se gestiona en función del plan estratégico.
+        producto_esperado: Análisis de la cartera
+        rol: Gerencia
+      - codigo: AV.1.3
+        enunciado: Se evalúa la satisfacción de los clientes y los resultados se usan para mejorar.
+        producto_esperado: Encuestas o registros de satisfacción
+        rol: Gerencia, GP
+  - codigo: AV.2
+    nombre: Personas, procesos y conocimiento
+    proceso: Gestión del Negocio
+    items:
+      - codigo: AV.2.1
+        enunciado: Se gestionan las competencias del personal (necesidades de capacitación, planes de desarrollo).
+        producto_esperado: Plan de capacitación y matriz de competencias
+        rol: Gerencia
+      - codigo: AV.2.2
+        enunciado: Se mide el desempeño de los procesos y se ejecutan acciones de mejora con seguimiento.
+        producto_esperado: Indicadores de proceso y plan de mejora
+        rol: Gerencia, GP
+      - codigo: AV.2.3
+        enunciado: El conocimiento de la organización (activos reutilizables, lecciones aprendidas) se conserva y se reutiliza.
+        producto_esperado: Repositorio de activos y lecciones aprendidas
+        rol: LT

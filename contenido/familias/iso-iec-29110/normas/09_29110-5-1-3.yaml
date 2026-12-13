@@ -1,0 +1,77 @@
+codigo: 29110-5-1-3
+grupo: guias
+orden: 9
+designacion: ISO/IEC TR 29110-5-1-3:2017
+titulo: Guía del Perfil Intermedio
+titulo_oficial: Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 5-1-3. Software engineering — Management and engineering guide. Generic profile group. Intermediate profile
+edicion: "2017 (1.ª edición, febrero de 2017)"
+tipo_documento: Informe técnico (TR)
+tipo: Guías
+audiencia: VSE que ya conocen la guía del Perfil Básico y desarrollan más de un proyecto en paralelo con más de un equipo de trabajo; software no crítico.
+perfiles_relacionados: Perfil Intermedio del grupo genérico; construido a partir del Perfil Básico.
+palabras_clave: perfil intermedio, varios proyectos, varios equipos, gestión del negocio, adquisición, cartera de proyectos
+proposito: |
+  Guiar a las VSE que gestionan varios proyectos a la vez para que incorporen la gestión del negocio y, cuando corresponda, la adquisición, además de la gestión de proyectos y la implementación de software (ISO/IEC, 2017).
+introduccion: |
+  Cuando una VSE crece y trabaja en varios proyectos al mismo tiempo, el Perfil Básico ya no basta. La guía del Perfil Intermedio describe los procesos de gestión del negocio, gestión del proyecto, implementación de software y adquisición para ese escenario (ISO/IEC, 2017).
+
+  El documento se elaboró partiendo de la guía del Perfil Básico y modificando o agregando elementos, por lo que se dirige a organizaciones que ya la usan en sus proyectos y que trabajan con más de un equipo (ISO/IEC, 2017).
+
+  Si, después de entregar el software, la VSE quiere ofrecer servicios posteriores a la entrega, la guía remite a la Parte 5-3 sobre prestación de servicios (ISO/IEC, 2017). En el catálogo de ISO figura como documento de pago.
+contenido_principal: |
+  - Proceso de gestión del negocio para coordinar varios proyectos y equipos.
+  - Gestión del proyecto y de la implementación de software adaptadas a proyectos simultáneos.
+  - Proceso de adquisición para incorporar productos o componentes de terceros (cuando aplica).
+  - Remisión a la guía de prestación de servicios (Parte 5-3) para servicios posteriores a la entrega.
+enlace_oficial: https://www.iso.org/standard/69603.html
+tipo_acceso: pago
+nota_acceso: La guía de la actividad pide verificar su disponibilidad gratuita; al 8 de diciembre de 2026 el catálogo de ISO la muestra con precio.
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2017). ISO/IEC TR 29110-5-1-3:2017 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 5-1-3: Software engineering — Management and engineering guide: Generic profile group: Intermediate profile. International Organization for Standardization. https://www.iso.org/standard/69603.html
+relacionadas: [29110-5-1-2, 29110-5-1-4, 29110-5-3, 29110-4-1]
+apartados:
+  - codigo: NE.1
+    nombre: Gestión del negocio
+    proceso: Gestión del Negocio
+    items:
+      - codigo: NE.1.1
+        enunciado: Existe un plan del negocio que orienta qué proyectos acepta la organización.
+        producto_esperado: Plan del negocio
+        rol: Gerencia
+      - codigo: NE.1.2
+        enunciado: Los proyectos activos se gestionan como una cartera y se priorizan con criterios del negocio.
+        producto_esperado: Registro de la cartera de proyectos
+        rol: Gerencia, GP
+      - codigo: NE.1.3
+        enunciado: Los recursos (personas, equipos, herramientas) se asignan y equilibran entre los proyectos simultáneos.
+        producto_esperado: Plan de asignación de recursos
+        rol: Gerencia
+  - codigo: PR.1
+    nombre: Proyectos simultáneos
+    proceso: Gestión del Proyecto e Implementación
+    items:
+      - codigo: PR.1.1
+        enunciado: Cada proyecto tiene su propio plan y su avance se revisa de forma consolidada.
+        producto_esperado: Planes de proyecto y tablero consolidado
+        rol: GP
+      - codigo: PR.1.2
+        enunciado: Cada equipo aplica las prácticas de implementación del Perfil Básico en su proyecto.
+        producto_esperado: Productos de trabajo de IS por proyecto
+        rol: LT
+      - codigo: PR.1.3
+        enunciado: Las lecciones aprendidas de un proyecto se registran y se comparten con los demás.
+        producto_esperado: Registro de lecciones aprendidas
+        rol: GP, ET
+  - codigo: AD.1
+    nombre: Adquisición (cuando aplica)
+    proceso: Adquisición
+    items:
+      - codigo: AD.1.1
+        enunciado: Cuando se adquieren productos o componentes de terceros, se selecciona al proveedor con criterios definidos y se gestiona el acuerdo.
+        producto_esperado: Acuerdo con el proveedor y criterios de selección
+        rol: GP
+      - codigo: AD.1.2
+        enunciado: Lo adquirido se acepta solo después de verificarlo frente a lo acordado.
+        producto_esperado: Registro de aceptación de lo adquirido
+        rol: GP, LT

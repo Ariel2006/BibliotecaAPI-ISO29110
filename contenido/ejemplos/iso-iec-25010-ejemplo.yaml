@@ -1,0 +1,52 @@
+# Ejemplo de extensibilidad (sección 4.1 de la guía): una segunda familia de
+# normas que se incorpora SIN modificar el código, solo importando este archivo
+# desde Administración › Importar YAML/JSON, o con:
+#   flask --app run.py cargar-contenido contenido/ejemplos/iso-iec-25010-ejemplo.yaml
+# El contenido es deliberadamente mínimo: sirve para demostrar el mecanismo.
+familia:
+  codigo: ISO/IEC 25010
+  nombre: Modelo de calidad del producto (SQuaRE) — ejemplo
+  orden: 2
+  descripcion: |
+    Familia de ejemplo para comprobar que el sistema admite otras normas. ISO/IEC 25010:2023 define un modelo de calidad para productos TIC y de software formado por nueve características, que a su vez se dividen en subcaracterísticas y sirven para especificar, medir y evaluar la calidad (ISO/IEC, 2023).
+  fuentes: |
+    ISO/IEC. (2023). ISO/IEC 25010:2023 Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model. International Organization for Standardization. https://www.iso.org/standard/78176.html
+  grupos:
+    - codigo: modelos
+      nombre: Modelos de calidad
+      audiencia: Analistas, arquitectos, responsables de calidad y evaluadores de producto.
+normas:
+  - codigo: "25010"
+    grupo: modelos
+    designacion: ISO/IEC 25010:2023
+    titulo: Modelo de calidad del producto
+    titulo_oficial: Systems and software engineering — SQuaRE — Product quality model
+    edicion: "2023 (2.ª edición, noviembre de 2023)"
+    tipo_documento: Norma internacional (IS)
+    tipo: Modelo de calidad
+    audiencia: Quienes especifican requisitos de calidad, definen criterios de aceptación o evalúan productos de software.
+    proposito: Ofrecer un modelo de referencia de la calidad de un producto TIC o de software para especificarla, medirla y evaluarla (ISO/IEC, 2023).
+    introduccion: |
+      El modelo descompone la calidad del producto en nueve características con sus subcaracterísticas. Puede usarse para especificar requisitos, definir criterios de control y de aceptación, y establecer medidas de calidad (ISO/IEC, 2023).
+    palabras_clave: calidad del producto, SQuaRE, características de calidad
+    enlace_oficial: https://www.iso.org/standard/78176.html
+    tipo_acceso: pago
+    nota_acceso: Documento de pago en el catálogo de ISO.
+    enlace_verificado: 2026-12-08
+    fuentes: |
+      ISO/IEC. (2023). ISO/IEC 25010:2023 Product quality model. International Organization for Standardization. https://www.iso.org/standard/78176.html
+    relacionadas: []
+    apartados:
+      - codigo: CAL.1
+        nombre: Requisitos de calidad por característica
+        proceso: Especificación de la calidad
+        items:
+          - {codigo: CAL.1.1, enunciado: "Se especificaron requisitos de adecuación funcional (completitud, corrección y pertinencia).", producto_esperado: Especificación de requisitos de calidad, rol: AN}
+          - {codigo: CAL.1.2, enunciado: "Se definieron metas de eficiencia de desempeño (tiempos de respuesta, uso de recursos).", producto_esperado: Requisitos no funcionales medibles, rol: "AN, LT"}
+          - {codigo: CAL.1.3, enunciado: "Se definieron requisitos de compatibilidad con otros sistemas.", producto_esperado: Especificación de interfaces, rol: DIS}
+          - {codigo: CAL.1.4, enunciado: "Se definieron criterios de capacidad de interacción (usabilidad y accesibilidad).", producto_esperado: Criterios de aceptación de la interfaz, rol: AN}
+          - {codigo: CAL.1.5, enunciado: "Se establecieron metas de fiabilidad (disponibilidad, tolerancia a fallos).", producto_esperado: Requisitos de fiabilidad, rol: LT}
+          - {codigo: CAL.1.6, enunciado: "Se definieron requisitos de seguridad de la información (confidencialidad, integridad, autenticidad).", producto_esperado: Requisitos de seguridad, rol: LT}
+          - {codigo: CAL.1.7, enunciado: "Se definieron criterios de mantenibilidad (modularidad, capacidad de prueba).", producto_esperado: Guía de codificación y arquitectura, rol: DIS}
+          - {codigo: CAL.1.8, enunciado: "Se definieron requisitos de flexibilidad (adaptabilidad, instalabilidad).", producto_esperado: Manual de instalación, rol: LT}
+          - {codigo: CAL.1.9, enunciado: "Se evaluó la protección frente a daños a personas o bienes (safety) cuando aplica.", producto_esperado: Análisis de riesgos de seguridad física, rol: GP}

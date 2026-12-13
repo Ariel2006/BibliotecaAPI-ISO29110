@@ -1,0 +1,78 @@
+codigo: 29110-5-3
+grupo: guias
+orden: 11
+designacion: ISO/IEC TR 29110-5-3:2018
+titulo: Guía de prestación de servicios
+titulo_oficial: Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 5-3. Service delivery guidelines
+edicion: "2018 (1.ª edición, enero de 2018); nueva edición como norma internacional en publicación"
+edicion_referencia: "Al 8 de diciembre de 2026 el catálogo de ISO indicaba que ISO/IEC 29110-5-3 (norma internacional) reemplazará a este TR; verificar si ya se publicó."
+tipo_documento: Informe técnico (TR)
+tipo: Guías
+audiencia: VSE que prestan servicios de TI, ya sea a su propia organización (proveedor interno) o a clientes externos (proveedor externo).
+perfiles_relacionados: Puede usarse sola o combinada con las guías de software (5-1-x) y de sistemas (5-6-x).
+palabras_clave: servicios de TI, prestación de servicios, gobierno, control de servicios, relación con el cliente, incidentes, soporte
+proposito: |
+  Orientar a la VSE para establecer procesos que le permitan prestar servicios de forma eficaz y eficiente, actuando como proveedor interno o externo (ISO/IEC, 2018d).
+introduccion: |
+  Muchas VSE no solo desarrollan software: también lo operan, lo mantienen o brindan soporte. La Parte 5-3 ofrece una guía para gestionar un conjunto de servicios entregados a los clientes, tanto si la VSE actúa como proveedor interno de su organización como si vende sus servicios a terceros (ISO/IEC, 2018d).
+
+  La guía organiza el trabajo en cuatro procesos: gobierno, control del servicio, relación con el servicio e incidentes del servicio. Aunque los procesos se relacionan por sus entradas y salidas, su numeración solo sirve para identificarlos y cada VSE puede ejecutar las tareas en el orden que le convenga (ISO/IEC, 2018d).
+
+  Puede usarse por sí sola en VSE que solo prestan servicios o junto con las guías de software y de sistemas (ISO/IEC, 2018d). En el catálogo de ISO figura como documento de pago y tiene en preparación una nueva edición como norma internacional.
+contenido_principal: |
+  - Proceso de gobierno de los servicios.
+  - Proceso de control del servicio (incluida la evaluación y construcción controlada de cambios al servicio).
+  - Proceso de relación con el servicio (comunicación con clientes y partes interesadas).
+  - Proceso de incidentes del servicio.
+enlace_oficial: https://www.iso.org/standard/69049.html
+tipo_acceso: pago
+nota_acceso: La guía de la actividad pide verificar su disponibilidad gratuita; al 8 de diciembre de 2026 el catálogo de ISO la muestra con precio. Nueva edición en preparación (https://www.iso.org/standard/86302.html).
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2018d). ISO/IEC TR 29110-5-3:2018 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 5-3: Service delivery guidelines. International Organization for Standardization. https://www.iso.org/standard/69049.html
+relacionadas: [29110-5-1-3, 29110-5-1-4]
+apartados:
+  - codigo: GO.1
+    nombre: Gobierno de los servicios
+    proceso: Gobierno
+    items:
+      - codigo: GO.1.1
+        enunciado: Existe un catálogo de servicios y acuerdos de nivel de servicio con los clientes.
+        producto_esperado: Catálogo de servicios y acuerdos de nivel de servicio
+        rol: Gerencia
+      - codigo: GO.1.2
+        enunciado: Se designaron responsables de los servicios y su desempeño se revisa periódicamente.
+        producto_esperado: Informe de revisión del desempeño de los servicios
+        rol: Gerencia
+  - codigo: CO.1
+    nombre: Control del servicio
+    proceso: Control del servicio
+    items:
+      - codigo: CO.1.1
+        enunciado: Los cambios a un servicio se evalúan y construyen de forma controlada antes de ponerlos en operación.
+        producto_esperado: Registro de cambios del servicio
+        rol: LT
+      - codigo: CO.1.2
+        enunciado: Se mantiene el registro de los elementos de configuración que soportan cada servicio.
+        producto_esperado: Registro de configuración
+        rol: LT
+  - codigo: RE.1
+    nombre: Relación con el cliente
+    proceso: Relación con el servicio
+    items:
+      - codigo: RE.1.1
+        enunciado: Se realizan revisiones periódicas con los clientes y se registran quejas, solicitudes y su satisfacción.
+        producto_esperado: Actas de revisión y registro de quejas
+        rol: Gerencia, GP
+  - codigo: IN.1
+    nombre: Gestión de incidentes
+    proceso: Incidentes del servicio
+    items:
+      - codigo: IN.1.1
+        enunciado: Los incidentes y solicitudes se registran, clasifican y resuelven dentro de los tiempos acordados.
+        producto_esperado: Registro de incidentes
+        rol: ET
+      - codigo: IN.1.2
+        enunciado: Los incidentes recurrentes se analizan para eliminar su causa.
+        producto_esperado: Análisis de causa raíz
+        rol: LT

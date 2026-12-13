@@ -1,0 +1,87 @@
+codigo: 29110-5-1-1
+grupo: guias
+orden: 7
+designacion: ISO/IEC 29110-5-1-1:2025
+titulo: Guía del Perfil de Entrada
+titulo_oficial: Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-1-1. Software engineering guidelines for the generic Entry profile
+edicion: "2025 (1.ª edición como norma internacional, febrero de 2025)"
+edicion_referencia: "La guía de la actividad cita el informe técnico ISO/IEC TR 29110-5-1-1:2012, reemplazado por la edición 2025."
+tipo_documento: Norma internacional (IS); antes informe técnico (TR)
+tipo: Guías
+audiencia: VSE que iniciaron operaciones hace menos de tres años o que trabajan en proyectos pequeños (por ejemplo, de menos de seis personas-mes); desarrollan software que no es crítico para la seguridad.
+perfiles_relacionados: Perfil de Entrada del grupo genérico (primer peldaño antes del Perfil Básico).
+palabras_clave: perfil de entrada, emprendimiento, startup, proyecto pequeño, gestión del proyecto, implementación de software
+proposito: |
+  Ofrecer a las VSE muy jóvenes o con proyectos pequeños una guía de gestión e ingeniería sencilla para aplicar el Perfil de Entrada mediante los procesos de gestión del proyecto e implementación de software (ISO/IEC, 2025c).
+introduccion: |
+  El Perfil de Entrada es el primer escalón de la hoja de ruta del grupo genérico. Está pensado para emprendimientos de software con menos de tres años de funcionamiento y para equipos que ejecutan proyectos pequeños, de alrededor de seis personas-mes o menos (ISO/IEC, 2025c).
+
+  La guía describe cómo aplicar dos procesos —gestión del proyecto e implementación de software— con un número reducido de tareas y productos de trabajo. La versión anterior del documento resumía sus beneficios en tres ideas: entregar al cliente un conjunto acordado de requisitos y productos, gestionar el proyecto con visibilidad y acciones correctivas, e implementar el software de forma sistemática para obtener productos de calidad (ISO/IEC, 2012).
+
+  En febrero de 2025 la guía pasó de informe técnico a norma internacional. El catálogo de ISO muestra la nueva edición sin costo (ISO/IEC, 2025c).
+contenido_principal: |
+  - Condiciones de entrada para usar el Perfil de Entrada.
+  - Proceso de gestión del proyecto: planificación sencilla, seguimiento, control de cambios y cierre.
+  - Proceso de implementación de software: requisitos, construcción, pruebas y entrega.
+  - Roles y productos de trabajo mínimos para una VSE que empieza.
+enlace_oficial: https://www.iso.org/standard/85420.html
+tipo_acceso: gratuito
+nota_acceso: La edición 2025 figura con precio CHF 0 en el catálogo de ISO (consultado el 8 de diciembre de 2026). El informe técnico de 2012 citado en la guía es la edición anterior.
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2025c). ISO/IEC 29110-5-1-1:2025 Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-1-1: Software engineering guidelines for the generic Entry profile. International Organization for Standardization. https://www.iso.org/standard/85420.html
+  ISO/IEC. (2012). ISO/IEC TR 29110-5-1-1:2012 Software engineering — Lifecycle profiles for very small entities (VSEs) — Part 5-1-1: Management and engineering guide: Generic profile group: Entry profile. International Organization for Standardization. https://www.iso.org/standard/60389.html
+relacionadas: [29110-5-1-2, 29110-4-1, 29110-5-6-1]
+apartados:
+  - codigo: GP.1
+    nombre: Planificación sencilla del proyecto
+    proceso: Gestión del Proyecto (GP)
+    items:
+      - codigo: GP.1.1
+        enunciado: Se revisó el enunciado del trabajo con el cliente y se aclararon alcance y entregables.
+        producto_esperado: Enunciado del trabajo revisado
+        rol: GP, CL
+      - codigo: GP.1.2
+        enunciado: Existe un plan sencillo con tareas, duración estimada y responsables.
+        producto_esperado: Plan del proyecto
+        rol: GP
+      - codigo: GP.1.3
+        enunciado: Se definió dónde se guardan los productos del proyecto y cómo se controlan sus versiones.
+        producto_esperado: Repositorio del proyecto
+        rol: GP, PR
+  - codigo: GP.2
+    nombre: Seguimiento, cambios y cierre
+    proceso: Gestión del Proyecto (GP)
+    items:
+      - codigo: GP.2.1
+        enunciado: Se registra periódicamente el avance real frente al plan.
+        producto_esperado: Registro de avance
+        rol: GP
+      - codigo: GP.2.2
+        enunciado: Las solicitudes de cambio se registran con su decisión.
+        producto_esperado: Solicitudes de cambio
+        rol: GP, CL
+      - codigo: GP.2.3
+        enunciado: El cliente aceptó formalmente los entregables al cierre.
+        producto_esperado: Acta de aceptación
+        rol: GP, CL
+  - codigo: IS.1
+    nombre: Implementación de software
+    proceso: Implementación de Software (IS)
+    items:
+      - codigo: IS.1.1
+        enunciado: Los requisitos están documentados y fueron validados con el cliente.
+        producto_esperado: Especificación de requisitos validada
+        rol: PR, CL
+      - codigo: IS.1.2
+        enunciado: Los componentes se construyeron y se probaron antes de integrarlos.
+        producto_esperado: Componentes y resultados de pruebas
+        rol: PR
+      - codigo: IS.1.3
+        enunciado: Se ejecutaron pruebas del software completo y se registraron sus resultados.
+        producto_esperado: Informe de pruebas
+        rol: PR
+      - codigo: IS.1.4
+        enunciado: El software se entregó con una documentación mínima de uso.
+        producto_esperado: Software entregado y guía de usuario
+        rol: GP, PR

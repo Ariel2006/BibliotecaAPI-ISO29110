@@ -1,0 +1,57 @@
+codigo: 29110-1-2
+grupo: vision-general
+orden: 2
+designacion: ISO/IEC 29110-1-2:2024
+titulo: Vocabulario
+titulo_oficial: Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 1-2. Vocabulary
+edicion: "2024 (1.ª edición, mayo de 2024)"
+tipo_documento: Norma internacional (IS)
+tipo: Visión general
+audiencia: VSE y sus clientes, evaluadores, productores de normas, proveedores de herramientas y proveedores de metodologías.
+perfiles_relacionados: Todos los perfiles (vocabulario común de la serie).
+palabras_clave: vocabulario, términos, definiciones, glosario, terminología
+proposito: |
+  Reunir en un solo documento los términos que comparten todas las partes de la serie, para que VSE, clientes y evaluadores usen las mismas palabras con el mismo significado (ISO/IEC, 2024b).
+introduccion: |
+  Antes de 2024 los términos de la serie estaban repartidos en el informe técnico de visión general y en otras partes. La Parte 1-2 los concentra en un vocabulario único, aplicable a las VSE, a sus clientes, a los evaluadores, a quienes producen normas y a quienes desarrollan herramientas o metodologías (ISO/IEC, 2024b).
+
+  Contar con un vocabulario común reduce malentendidos al redactar un enunciado del trabajo, al planificar o al presentar evidencias durante una evaluación: términos como *producto de trabajo*, *perfil*, *proceso* o *línea base* tienen un significado preciso que conviene respetar (Laporte, 2016).
+
+  Es un documento breve (18 páginas). Su ficha en el catálogo de ISO lo muestra sin costo, mientras que la guía de la actividad lo ubica como documento de catálogo; se verificó el enlace y se deja constancia de esa diferencia.
+contenido_principal: |
+  - Términos y definiciones comunes a todas las partes de la serie ISO/IEC 29110.
+  - Términos que se toman de normas base del área (ciclo de vida de software y de sistemas).
+  - Abreviaturas utilizadas en perfiles, guías y documentos de evaluación.
+enlace_oficial: https://www.iso.org/standard/85338.html
+tipo_acceso: gratuito
+nota_acceso: La ficha del catálogo de ISO muestra precio CHF 0 (consultado el 8 de diciembre de 2026); la guía de la actividad lo clasifica como «Catálogo ISO». Confirmar antes de la entrega.
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2024b). ISO/IEC 29110-1-2:2024 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 1-2: Vocabulary. International Organization for Standardization. https://www.iso.org/standard/85338.html
+  Laporte, C. Y. (2016). ISO/IEC 29110: Normas y guías de ingeniería de software y sistemas para entidades muy pequeñas [Presentación]. Convención Informática 2016, La Habana, Cuba.
+relacionadas: [29110-1-1]
+apartados:
+  - codigo: VO.1
+    nombre: Uso del vocabulario común
+    proceso: Conocimiento y preparación de la organización
+    items:
+      - codigo: VO.1.1
+        enunciado: El equipo dispone de un glosario del proyecto alineado con los términos de la Parte 1-2.
+        producto_esperado: Glosario del proyecto
+        rol: AN
+      - codigo: VO.1.2
+        enunciado: Los productos de trabajo (plan, especificación, informes) usan los nombres de la serie de manera consistente.
+        producto_esperado: Plantillas de productos de trabajo revisadas
+        rol: LT
+      - codigo: VO.1.3
+        enunciado: El enunciado del trabajo y los acuerdos con el cliente emplean términos definidos y sin ambigüedad.
+        producto_esperado: Enunciado del trabajo revisado
+        rol: GP, CL
+      - codigo: VO.1.4
+        enunciado: El equipo conoce las abreviaturas de roles y procesos (GP, IS, LT, AN, DIS, PR, CL, ET).
+        producto_esperado: Matriz de roles y responsabilidades
+        rol: GP
+      - codigo: VO.1.5
+        enunciado: Los términos nuevos o propios de la organización se registran y se relacionan con los de la serie.
+        producto_esperado: Glosario actualizado con control de versiones
+        rol: AN, LT

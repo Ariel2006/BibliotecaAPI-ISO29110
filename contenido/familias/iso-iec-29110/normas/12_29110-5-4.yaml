@@ -1,0 +1,69 @@
+codigo: 29110-5-4
+grupo: guias
+orden: 12
+designacion: ISO/IEC 29110-5-4:2025
+titulo: Guía de desarrollo ágil
+titulo_oficial: Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-4. Agile software development guidelines
+edicion: "2025 (1.ª edición, septiembre de 2025)"
+tipo_documento: Norma internacional (IS)
+tipo: Guías
+audiencia: VSE que quieren reforzar un entorno ágil con las prácticas de la serie, incluidas las que ya aplican el Perfil Básico; no está dirigida a quienes desarrollan productos críticos para el negocio o para la seguridad.
+perfiles_relacionados: Perfil Básico (integra los eventos ágiles con sus prácticas de GP e IS).
+palabras_clave: ágil, Scrum, XP, sprint, scrum diario, backlog, retrospectiva, perfil básico
+proposito: |
+  Dar pautas a las VSE para desarrollar software con un enfoque ágil sin perder las prácticas de la serie ISO/IEC 29110 (ISO/IEC, 2025b).
+introduccion: |
+  La Parte 5-4 responde a una situación frecuente: muchas VSE trabajan con métodos ágiles y quieren demostrar que también cumplen las prácticas de la serie. La guía ofrece pautas para reforzar ese entorno ágil con prácticas de ISO/IEC 29110 (ISO/IEC, 2025b).
+
+  El resumen publicado durante su etapa de aprobación (FDIS) señalaba que el enfoque se apoya en Scrum y XP, y que la guía también facilita la adopción ágil a las VSE que ya usan el Perfil Básico (ISO/IEC, 2025b). La guía organiza el trabajo en un proceso ágil de gestión del proyecto y un proceso ágil de implementación, descritos como eventos —por ejemplo, el sprint o el scrum diario— que contribuyen a los resultados esperados de la gestión del proyecto.
+
+  No se dirige a VSE que desarrollan productos críticos para el negocio o para la seguridad. Es un documento de 73 páginas publicado en 2025 (ISO/IEC, 2025b).
+contenido_principal: |
+  - Proceso ágil de gestión del proyecto y proceso ágil de implementación de software.
+  - Eventos ágiles (por ejemplo, sprint y scrum diario) y su contribución a los resultados de la gestión del proyecto.
+  - Relación de los eventos ágiles con el proceso de implementación del Perfil Básico.
+  - Anexo con un panorama de métodos ágiles conocidos.
+enlace_oficial: https://www.iso.org/standard/82668.html
+tipo_acceso: gratuito
+nota_acceso: La ficha principal del catálogo de ISO muestra precio CHF 0 (consultado el 8 de diciembre de 2026), aunque la guía de la actividad la clasifica como «Catálogo ISO» y otras vistas del catálogo muestran precio. Confirmar antes de la entrega.
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2025b). ISO/IEC 29110-5-4:2025 Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-4: Agile software development guidelines. International Organization for Standardization. https://www.iso.org/standard/82668.html
+relacionadas: [29110-5-1-2]
+apartados:
+  - codigo: AG.1
+    nombre: Gestión ágil del proyecto
+    proceso: Gestión ágil del proyecto
+    items:
+      - codigo: AG.1.1
+        enunciado: Existe una visión del producto y una lista de trabajo (backlog) priorizada y acordada con el cliente o dueño del producto.
+        producto_esperado: Visión del producto y backlog priorizado
+        rol: GP, CL
+      - codigo: AG.1.2
+        enunciado: Cada iteración (sprint) se planifica con un objetivo, los elementos seleccionados y sus estimaciones.
+        producto_esperado: Plan de iteración
+        rol: GP, ET
+      - codigo: AG.1.3
+        enunciado: El equipo realiza reuniones diarias breves y registra los impedimentos hasta resolverlos.
+        producto_esperado: Registro de impedimentos
+        rol: ET
+      - codigo: AG.1.4
+        enunciado: Al final de cada iteración se realiza una retrospectiva y se aplican sus acciones de mejora.
+        producto_esperado: Actas de retrospectiva
+        rol: ET
+  - codigo: AG.2
+    nombre: Implementación ágil del software
+    proceso: Implementación ágil de software
+    items:
+      - codigo: AG.2.1
+        enunciado: El incremento de cada iteración se revisa con el cliente y se registra su aceptación o los cambios pedidos.
+        producto_esperado: Acta de revisión del incremento
+        rol: CL, ET
+      - codigo: AG.2.2
+        enunciado: El incremento se construye con prácticas técnicas (control de versiones, pruebas automatizadas, integración frecuente).
+        producto_esperado: Repositorio y resultados de pruebas automatizadas
+        rol: PR
+      - codigo: AG.2.3
+        enunciado: Los eventos ágiles generan las evidencias que exige el Perfil Básico (plan, avance, cambios, pruebas y aceptación).
+        producto_esperado: Matriz evento ágil – producto de trabajo del Perfil Básico
+        rol: GP, LT

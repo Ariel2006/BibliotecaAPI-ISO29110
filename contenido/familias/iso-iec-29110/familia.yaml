@@ -1,0 +1,44 @@
+# Familia ISO/IEC 29110 — contenido del sistema ISO-Guía 29110
+# Cada norma está en normas/<codigo>.yaml. Edite estos archivos y ejecute
+#   flask --app run.py cargar-contenido
+# para actualizar el sistema sin recompilar (sección 4.8 de la guía).
+# Los textos son paráfrasis propias del autor; las citas siguen APA 7.
+familia:
+  codigo: ISO/IEC 29110
+  nombre: Perfiles de ciclo de vida para entidades muy pequeñas (VSE)
+  orden: 1
+  descripcion: |
+    La serie ISO/IEC 29110 agrupa normas internacionales, informes técnicos y guías pensados para las **entidades muy pequeñas** (VSE, *very small entities*): empresas, organizaciones, departamentos o proyectos con un máximo de 25 personas que desarrollan software o sistemas (ISO/IEC, 2024a). En lugar de exigir que una VSE adopte completas normas extensas como ISO/IEC/IEEE 12207 o 15288, la serie define **perfiles**: subconjuntos de esas normas ajustados al tamaño, al presupuesto y a la experiencia de este tipo de organizaciones (Laporte, 2016).
+
+    Los documentos se organizan según quién los usa. La visión general y el vocabulario sirven a todos los interesados; el marco y las especificaciones de perfil describen «qué hacer» y se dirigen a quienes elaboran normas, herramientas o métodos; los documentos de evaluación y certificación están pensados para evaluadores y auditores; y las guías de gestión e ingeniería explican a la propia VSE «cómo hacerlo» (ISO/IEC, 2024a; Laporte, 2016).
+
+    La serie sigue actualizándose. En 2024 las Partes 1-1 y 1-2 sustituyeron al informe técnico de visión general de 2016 (ISO/IEC, 2024a, 2024b); en 2025 se publicaron como normas internacionales las nuevas guías de los perfiles de Entrada y Básico, que reemplazaron a los informes técnicos de 2012 y 2011 (ISO/IEC, 2025c, 2025d), la guía de desarrollo ágil (ISO/IEC, 2025b) y una enmienda al esquema de certificación que suprime la recertificación obligatoria cada tres años (ISO/IEC, 2025a).
+  fuentes: |
+    ISO/IEC. (2024a). ISO/IEC 29110-1-1:2024 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 1-1: Overview. International Organization for Standardization. https://www.iso.org/standard/85337.html
+    ISO/IEC. (2024b). ISO/IEC 29110-1-2:2024 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 1-2: Vocabulary. International Organization for Standardization. https://www.iso.org/standard/85338.html
+    ISO/IEC. (2025a). ISO/IEC 29110-3-2:2018/Amd 1:2025 Removal of requirement for 3-year recertification. International Organization for Standardization. https://www.iso.org/standard/91116.html
+    ISO/IEC. (2025b). ISO/IEC 29110-5-4:2025 Agile software development guidelines. International Organization for Standardization. https://www.iso.org/standard/82668.html
+    ISO/IEC. (2025c). ISO/IEC 29110-5-1-1:2025 Software engineering guidelines for the generic Entry profile. International Organization for Standardization. https://www.iso.org/standard/85420.html
+    ISO/IEC. (2025d). ISO/IEC 29110-5-1-2:2025 Software engineering guidelines for the generic Basic profile. International Organization for Standardization. https://www.iso.org/standard/82669.html
+    Laporte, C. Y. (2016). ISO/IEC 29110: Normas y guías de ingeniería de software y sistemas para entidades muy pequeñas [Presentación]. Convención Informática 2016, La Habana, Cuba.
+  grupos:
+    - codigo: vision-general
+      nombre: Visión general
+      orden: 1
+      descripcion: Conceptos, características de una VSE, taxonomía de perfiles y términos comunes de la serie.
+      audiencia: Todos los interesados — VSE, clientes, evaluadores, productores de normas y proveedores de herramientas y metodologías.
+    - codigo: perfiles
+      nombre: Perfiles
+      orden: 2
+      descripcion: Marco para definir perfiles y especificaciones normativas de los perfiles («qué hacer»).
+      audiencia: Productores y revisores de perfiles, proveedores de herramientas y metodologías; referencia normativa para la certificación.
+    - codigo: evaluacion-certificacion
+      nombre: Evaluación y certificación
+      orden: 3
+      descripcion: Cómo evaluar los procesos de una VSE y cómo certificar que cumple un perfil.
+      audiencia: Evaluadores, auditores, organismos de certificación y VSE que se preparan para una evaluación.
+    - codigo: guias
+      nombre: Guías de gestión e ingeniería
+      orden: 4
+      descripcion: Guías prácticas («cómo hacerlo») para aplicar cada perfil en software, sistemas, servicios y entornos ágiles.
+      audiencia: La propia VSE — gestores de proyecto, líderes técnicos y equipos de trabajo.

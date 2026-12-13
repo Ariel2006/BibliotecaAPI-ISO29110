@@ -1,0 +1,71 @@
+codigo: 29110-3-2
+grupo: evaluacion-certificacion
+orden: 6
+designacion: ISO/IEC 29110-3-2:2018 + Amd 1:2025
+titulo: Esquema de certificación de conformidad
+titulo_oficial: Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 3-2. Conformity certification scheme (y Amendment 1. Removal of requirement for 3-year recertification)
+edicion: "2018 (1.ª edición; confirmada en 2024) + Enmienda 1:2025 (septiembre de 2025)"
+tipo_documento: Norma internacional (IS) con enmienda
+tipo: Evaluación y certificación
+audiencia: Organismos de certificación y de acreditación; VSE que buscan la certificación y clientes que la exigen.
+perfiles_relacionados: Perfiles especificados en las Partes 4 (ISO/IEC 29110-4-m), entre ellos los del grupo genérico de software.
+palabras_clave: certificación, auditoría, organismo certificador, conformidad, tercera parte, recertificación, enmienda 2025
+proposito: |
+  Establecer las reglas para certificar que una VSE implementa procesos de ingeniería de software, de sistemas o de prestación de servicios conforme a las especificaciones de perfil de la serie (ISO/IEC, 2018a).
+introduccion: |
+  La certificación según ISO/IEC 29110 es una actividad de evaluación de la conformidad realizada por una tercera parte: un organismo certificador independiente audita a la VSE y verifica que sus procesos cumplen los requisitos de la especificación del perfil correspondiente (ISO/IEC, 2018a).
+
+  La norma aclara que se trata de una certificación de procesos y no de un sistema de gestión, y fija requisitos genéricos para los organismos que realizan esas auditorías. Corresponde a la propia VSE desarrollar sus procesos; el esquema solo define cómo se comprueba su conformidad (ISO/IEC, 2018a).
+
+  En septiembre de 2025 se publicó la Enmienda 1, que elimina el requisito de recertificar cada tres años (ISO/IEC, 2025a). Para una VSE esto puede reducir el costo de mantener la certificación en el tiempo.
+contenido_principal: |
+  - Reglas para certificar la implementación de procesos conforme a ISO/IEC 29110-4-m.
+  - Naturaleza de la certificación: evaluación de la conformidad por tercera parte, centrada en procesos.
+  - Requisitos genéricos para los organismos de certificación que auditan a VSE.
+  - Enmienda 1:2025: supresión del requisito de recertificación trienal.
+enlace_oficial: https://www.iso.org/standard/62732.html
+enlace_descarga: ""
+tipo_acceso: pago
+nota_acceso: "Norma de pago en el catálogo de ISO; la enmienda se vende por separado: https://www.iso.org/standard/91116.html (consultado el 8 de diciembre de 2026). La referencia de la guía de la actividad para la enmienda usa el enlace de la norma base."
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2018a). ISO/IEC 29110-3-2:2018 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 3-2: Conformity certification scheme. International Organization for Standardization. https://www.iso.org/standard/62732.html
+  ISO/IEC. (2025a). ISO/IEC 29110-3-2:2018/Amd 1:2025 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 3-2: Conformity certification scheme — Amendment 1: Removal of requirement for 3-year recertification. International Organization for Standardization. https://www.iso.org/standard/91116.html
+relacionadas: [29110-3-1, 29110-4-1]
+apartados:
+  - codigo: CE.1
+    nombre: Preparación para la certificación
+    proceso: Preparación para la certificación
+    items:
+      - codigo: CE.1.1
+        enunciado: La organización definió el perfil y el alcance que desea certificar (procesos, proyectos y sedes).
+        producto_esperado: Alcance de la certificación documentado
+        rol: GP
+      - codigo: CE.1.2
+        enunciado: Existe la documentación requerida para una auditoría (procesos definidos y productos de trabajo de proyectos terminados).
+        producto_esperado: Carpeta de auditoría con procesos y evidencias
+        rol: GP, LT
+      - codigo: CE.1.3
+        enunciado: Se realizó una autoevaluación o preauditoría y se cerraron sus hallazgos.
+        producto_esperado: Informe de preauditoría y acciones cerradas
+        rol: GP
+  - codigo: CE.2
+    nombre: Relación con el organismo certificador
+    proceso: Preparación para la certificación
+    items:
+      - codigo: CE.2.1
+        enunciado: Se seleccionó un organismo certificador acreditado para ISO/IEC 29110.
+        producto_esperado: Contrato u oferta del organismo certificador acreditado
+        rol: GP
+      - codigo: CE.2.2
+        enunciado: La auditoría se planificó con el organismo (fechas, personas auditadas y evidencias).
+        producto_esperado: Plan de auditoría
+        rol: GP
+      - codigo: CE.2.3
+        enunciado: Existe un procedimiento para tratar no conformidades y registrar acciones correctivas.
+        producto_esperado: Procedimiento de acciones correctivas
+        rol: GP, LT
+      - codigo: CE.2.4
+        enunciado: La organización conoce el seguimiento posterior a la certificación y el efecto de la enmienda de 2025 que retiró la recertificación trienal obligatoria.
+        producto_esperado: Nota de mantenimiento de la certificación
+        rol: GP

@@ -1,0 +1,77 @@
+codigo: 29110-1-1
+grupo: vision-general
+orden: 1
+designacion: ISO/IEC 29110-1-1:2024
+titulo: Visión general
+titulo_oficial: Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 1-1. Overview
+edicion: "2024 (1.ª edición, mayo de 2024)"
+edicion_referencia: ""
+tipo_documento: Norma internacional (IS)
+tipo: Visión general
+audiencia: Todos los interesados en la serie; en primer lugar las VSE, pero también clientes, evaluadores, productores de normas y proveedores de herramientas o métodos.
+perfiles_relacionados: Presenta todos los grupos de perfiles; en el grupo genérico, los perfiles de Entrada, Básico, Intermedio y Avanzado.
+palabras_clave: VSE, entidad muy pequeña, perfil, taxonomía, grupo genérico, introducción, conceptos
+proposito: |
+  Introducir los conceptos centrales de la serie: qué es una VSE, qué necesidades tiene, por qué hacen falta perfiles específicos para ella y cómo se organiza el conjunto de documentos (ISO/IEC, 2024a).
+introduccion: |
+  La Parte 1-1 es la puerta de entrada a la familia. Explica que una VSE es una empresa, organización, departamento o proyecto de hasta 25 personas y define las características y necesidades de este tipo de entidad (ISO/IEC, 2024a). Entre ellas destacan sus limitaciones de tiempo, presupuesto y conocimiento, que hacen poco práctico adoptar completas las normas generales de ciclo de vida (Laporte, 2016).
+
+  A partir de esas características, el documento justifica la existencia de los **perfiles**: conjuntos reducidos de elementos tomados de normas más amplias que se adaptan al contexto de la VSE. También presenta la taxonomía o catálogo de perfiles y la forma en que la serie distribuye sus documentos entre las distintas audiencias (ISO/IEC, 2024a; Laporte, 2016).
+
+  Junto con la Parte 1-2 (Vocabulario), esta parte sustituye al informe técnico ISO/IEC TR 29110-1:2016. Según el catálogo de ISO, está disponible sin costo (ISO/IEC, 2024a).
+contenido_principal: |
+  - Definición y características de una VSE y razones por las que las normas generales le resultan difíciles de adoptar.
+  - Concepto de perfil y de grupo de perfiles; hoja de ruta progresiva Entrada → Básico → Intermedio → Avanzado.
+  - Catálogo (taxonomía) de los perfiles de la serie para software, sistemas y prestación de servicios.
+  - Organización de los documentos por audiencia: visión general, marco y especificaciones, evaluación y certificación, guías.
+  - Indicaciones sobre qué documentos leer según el papel de cada lector.
+enlace_oficial: https://www.iso.org/standard/85337.html
+enlace_descarga: ""
+tipo_acceso: gratuito
+nota_acceso: El catálogo de ISO la ofrece sin costo (precio publicado CHF 0, consultado el 8 de diciembre de 2026). La guía de la actividad también la clasifica como gratuita.
+enlace_verificado: 2026-12-08
+fuentes: |
+  ISO/IEC. (2024a). ISO/IEC 29110-1-1:2024 Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 1-1: Overview. International Organization for Standardization. https://www.iso.org/standard/85337.html
+  Laporte, C. Y. (2016). ISO/IEC 29110: Normas y guías de ingeniería de software y sistemas para entidades muy pequeñas [Presentación]. Convención Informática 2016, La Habana, Cuba.
+relacionadas: [29110-1-2, 29110-2-1, 29110-4-1, 29110-5-1-2]
+apartados:
+  - codigo: VG.1
+    nombre: Reconocimiento de la organización como VSE
+    proceso: Conocimiento y preparación de la organización
+    items:
+      - codigo: VG.1.1
+        enunciado: La organización confirmó que es una VSE (empresa, departamento o proyecto con hasta 25 personas).
+        producto_esperado: Registro del tamaño del equipo u organigrama vigente
+        rol: GP
+      - codigo: VG.1.2
+        enunciado: La organización identificó el dominio de su trabajo (software, sistemas o prestación de servicios) y si sus productos son críticos.
+        producto_esperado: Descripción del negocio y de los productos o servicios
+        rol: GP
+  - codigo: VG.2
+    nombre: Selección del perfil y de los documentos aplicables
+    proceso: Conocimiento y preparación de la organización
+    items:
+      - codigo: VG.2.1
+        enunciado: Se identificó el perfil adecuado al contexto (Entrada, Básico, Intermedio o Avanzado) con una justificación.
+        producto_esperado: Análisis de selección de perfil
+        rol: GP, LT
+      - codigo: VG.2.2
+        enunciado: La organización conoce qué documentos de la serie le corresponden según el rol de cada persona (guías para el equipo, evaluación para auditores).
+        producto_esperado: Lista de documentos aplicables por rol
+        rol: GP
+      - codigo: VG.2.3
+        enunciado: Las partes de la serie que ISO ofrece sin costo se obtuvieron de la fuente oficial y están accesibles para el equipo.
+        producto_esperado: Repositorio documental con enlaces oficiales
+        rol: LT
+  - codigo: VG.3
+    nombre: Preparación del equipo
+    proceso: Conocimiento y preparación de la organización
+    items:
+      - codigo: VG.3.1
+        enunciado: El equipo recibió una inducción sobre los conceptos de la serie (perfil, proceso, actividad, tarea y producto de trabajo).
+        producto_esperado: Registro de capacitación o acta de inducción
+        rol: GP, ET
+      - codigo: VG.3.2
+        enunciado: Se definieron objetivos medibles para la adopción del perfil y un responsable de impulsarla.
+        producto_esperado: Plan de adopción con objetivos y responsable
+        rol: GP
