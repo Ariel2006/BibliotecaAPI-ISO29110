@@ -1,0 +1,52 @@
+digraph er {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.35, ranksep=0.7, bgcolor="white", pad=0.3, splines=spline];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge  [color="#5b6470", arrowsize=0.7, fontname="Helvetica", fontsize=9, dir=both, arrowtail=none];
+
+  familia [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#1d6b3c">
+    <tr><td bgcolor="#14532d"><font color="white"><b>Familia</b></font></td></tr>
+    <tr><td align="left">PK id<br align="left"/>codigo (único)<br align="left"/>nombre · descripcion<br align="left"/>fuentes · activa · orden<br align="left"/></td></tr></table>>];
+  grupo [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#1d6b3c">
+    <tr><td bgcolor="#1d6b3c"><font color="white"><b>GrupoDocumento</b></font></td></tr>
+    <tr><td align="left">PK id · FK familia_id<br align="left"/>codigo · nombre<br align="left"/>descripcion · audiencia · orden<br align="left"/></td></tr></table>>];
+  norma [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#1d6b3c">
+    <tr><td bgcolor="#14532d"><font color="white"><b>Norma (parte)</b></font></td></tr>
+    <tr><td align="left">PK id · FK familia_id · FK grupo_id<br align="left"/>codigo · designacion · titulo<br align="left"/>edicion · edicion_referencia · tipo<br align="left"/>audiencia · proposito · introduccion<br align="left"/>contenido_principal · perfiles_relacionados<br align="left"/>enlace_oficial · enlace_descarga<br align="left"/>tipo_acceso · nota_acceso · enlace_verificado<br align="left"/>fuentes · orden<br align="left"/></td></tr></table>>];
+  rel [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5b6470">
+    <tr><td bgcolor="#5b6470"><font color="white"><b>norma_relacion</b></font></td></tr>
+    <tr><td align="left">FK norma_id<br align="left"/>FK relacionada_id<br align="left"/></td></tr></table>>];
+  apartado [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#1d6b3c">
+    <tr><td bgcolor="#14532d"><font color="white"><b>Apartado</b></font></td></tr>
+    <tr><td align="left">PK id · FK norma_id<br align="left"/>codigo (GP.1) · nombre<br align="left"/>proceso · descripcion · orden<br align="left"/></td></tr></table>>];
+  item [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#1d6b3c">
+    <tr><td bgcolor="#14532d"><font color="white"><b>ItemVerificacion</b></font></td></tr>
+    <tr><td align="left">PK id · FK apartado_id<br align="left"/>codigo (GP.1.1) · enunciado<br align="left"/>producto_esperado · rol_responsable<br align="left"/>orden<br align="left"/></td></tr></table>>];
+  org [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#2471a3">
+    <tr><td bgcolor="#2471a3"><font color="white"><b>Organizacion</b></font></td></tr>
+    <tr><td align="left">PK id · FK creada_por_id<br align="left"/>nombre · numero_personas<br align="left"/>perfil_objetivo · sector · descripcion<br align="left"/></td></tr></table>>];
+  ev [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#2471a3">
+    <tr><td bgcolor="#2471a3"><font color="white"><b>Evaluacion</b></font></td></tr>
+    <tr><td align="left">PK id · FK organizacion_id<br align="left"/>FK norma_id · FK evaluador_id<br align="left"/>fecha · fecha_cierre<br align="left"/>estado_registro (abierta/cerrada)<br align="left"/>porcentaje · estado<br align="left"/></td></tr></table>>];
+  resp [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#2471a3">
+    <tr><td bgcolor="#2471a3"><font color="white"><b>Respuesta</b></font></td></tr>
+    <tr><td align="left">PK id · FK evaluacion_id · FK item_id<br align="left"/>valor (C, P, NC, NA)<br align="left"/>observacion · responsable · fecha<br align="left"/>accion_mejora<br align="left"/></td></tr></table>>];
+  evid [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#2471a3">
+    <tr><td bgcolor="#2471a3"><font color="white"><b>Evidencia</b></font></td></tr>
+    <tr><td align="left">PK id · FK respuesta_id<br align="left"/>tipo (archivo/enlace) · ruta<br align="left"/>nombre_original · descripcion<br align="left"/></td></tr></table>>];
+  usr [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#7b241c">
+    <tr><td bgcolor="#7b241c"><font color="white"><b>Usuario</b></font></td></tr>
+    <tr><td align="left">PK id · nombre · correo (único)<br align="left"/>rol (administrador, evaluador,<br align="left"/>consultor) · password_hash<br align="left"/>activo · ultimo_acceso<br align="left"/></td></tr></table>>];
+
+  familia -> grupo [label="1 : N", arrowhead=crow];
+  familia -> norma [label="1 : N", arrowhead=crow];
+  grupo -> norma [label="1 : N", arrowhead=crow];
+  norma -> rel [label="N : M", arrowhead=crow];
+  norma -> apartado [label="1 : N", arrowhead=crow];
+  apartado -> item [label="1 : N", arrowhead=crow];
+  org -> ev [label="1 : N", arrowhead=crow];
+  norma -> ev [label="1 : N", arrowhead=crow];
+  ev -> resp [label="1 : N", arrowhead=crow];
+  item -> resp [label="1 : N", arrowhead=crow];
+  resp -> evid [label="1 : N", arrowhead=crow];
+  usr -> ev [label="realiza 1 : N", arrowhead=crow];
+}

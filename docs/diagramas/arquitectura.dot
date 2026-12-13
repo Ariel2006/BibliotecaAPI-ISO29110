@@ -1,0 +1,51 @@
+digraph arquitectura {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.25, ranksep=0.45, bgcolor="white", pad=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5, color="#1d6b3c", fillcolor="#ffffff", penwidth=1.2];
+  edge  [color="#5b6470", arrowsize=0.7, fontname="Helvetica", fontsize=9];
+
+  navegador [label="Navegador del usuario\n(HTML + CSS + JS, Chart.js local)", fillcolor="#eef1f4", color="#5b6470"];
+
+  subgraph cluster_p {
+    label="Capa de presentación  ·  app/presentacion + app/templates"; style="rounded,filled"; fillcolor="#e5f1e8"; color="#14532d"; fontcolor="#0f3d22"; fontsize=12;
+    auth [label="auth\nlogin · perfil"];
+    bib  [label="biblioteca\nM1 · M2 · M3"];
+    eva  [label="evaluacion\nM4"];
+    tab  [label="tablero\nM5"];
+    rep  [label="reportes\nM6"];
+    adm  [label="admin\nM7"];
+    psq  [label="softquality\nM8", fillcolor="#eef5fb", color="#2471a3"];
+    { rank=same; auth; bib; eva; tab; rep; psq; adm; }
+  }
+
+  subgraph cluster_n {
+    label="Capa de lógica de negocio  ·  app/negocio"; style="rounded,filled"; fillcolor="#f3f8f4"; color="#14532d"; fontcolor="#0f3d22"; fontsize=12;
+    seg  [label="seguridad\nroles · bloqueo · usuarios"];
+    nbib [label="biblioteca\ncapítulos · búsqueda · mapa"];
+    nev  [label="evaluaciones\nrespuestas · evidencias\nhistorial · brechas"];
+    cum  [label="cumplimiento\nfórmula 4.5 · Tabla 4\n(funciones puras)", fillcolor="#fff7d6", color="#b9770e"];
+    nrep [label="reportes\nPDF (ReportLab)\nXLSX (openpyxl)"];
+    cont [label="contenido · importador\nCRUD · YAML/JSON"];
+    nsq  [label="softquality · reportes_sq\nmétricas · criterios de salida\ntrazabilidad · informe", fillcolor="#eef5fb", color="#2471a3"];
+    { rank=same; seg; nbib; nev; cum; nrep; nsq; cont; }
+  }
+
+  subgraph cluster_d {
+    label="Capa de datos  ·  app/datos"; style="rounded,filled"; fillcolor="#ffffff"; color="#14532d"; fontcolor="#0f3d22"; fontsize=12;
+    mod  [label="modelos (SQLAlchemy ORM)\nFamilia · GrupoDocumento · Norma · Apartado · ÍtemVerificación\nOrganización · Evaluación · Respuesta · Evidencia · Usuario\nM8: Proyecto · Requisito · Tarea · CasoPrueba · EjecuciónPrueba · Defecto · EvidenciaCalidad"];
+    repo [label="repositorios\nconsultas reutilizables"];
+    { rank=same; mod; repo; }
+  }
+
+  bd    [label="Base de datos\nSQLite (local) o PostgreSQL (despliegue)", shape=cylinder, fillcolor="#eef5fb", color="#2471a3"];
+  yaml  [label="contenido/familias/*.yaml\n(editable por el docente)", shape=note, fillcolor="#fff7d6", color="#b9770e"];
+  evid  [label="instance/evidencias\n(archivos adjuntos)", shape=folder, fillcolor="#eef1f4", color="#5b6470"];
+
+  navegador -> {auth bib eva tab rep psq adm} [label=""];
+  psq -> nsq; nsq -> nev [label="  envía evidencias\n  a la lista 29110", style=dashed, fontcolor="#2471a3", color="#2471a3"]; nsq -> repo;
+  auth -> seg; bib -> nbib; eva -> nev; tab -> nev; rep -> nrep; adm -> cont; adm -> seg;
+  nev -> cum; nrep -> nev; nrep -> cum;
+  {seg nbib nev cont} -> repo; repo -> mod; cont -> mod;
+  mod -> bd;
+  cont -> yaml [label="  carga / exporta", style=dashed];
+  nev -> evid [style=dashed];
+}
