@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ norma.codigo if norma else 'Nueva norma' }}{% endblock %}
+{% macro area(campo, etiqueta, filas=3, ayuda='') -%}
+<div class="campo"><label for="{{ campo }}">{{ etiqueta }}</label><textarea id="{{ campo }}" name="{{ campo }}" rows="{{ filas }}">{{ norma[campo] if norma else '' }}</textarea>{% if ayuda %}<small class="tenue">{{ ayuda }}</small>{% endif %}</div>
+{%- endmacro %}
+{% macro texto(campo, etiqueta, requerido=false, tipo='text') -%}
+<div class="campo"><label for="{{ campo }}">{{ etiqueta }}</label><input id="{{ campo }}" name="{{ campo }}" type="{{ tipo }}" value="{{ norma[campo] if norma and norma[campo] is not none else '' }}" {% if requerido %}required{% endif %}></div>
+{%- endmacro %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('admin.panel') }}">Administración</a> › <a href="{{ url_for('admin.normas', familia_id=familia.id) }}">{{ familia.codigo }}</a> › {{ norma.codigo if norma else 'Nueva norma' }}</p>
+<div class="titulo-pagina">
+  <h1>{{ ('Editar ' ~ norma.codigo) if norma else 'Nueva norma' }}</h1>
+  {% if norma %}<div class="acciones"><a class="btn btn--sec" href="{{ url_for('biblioteca.ficha', norma_id=norma.id) }}">Ver ficha</a></div>{% endif %}
+</div>
+<form method="post" class="tarjeta">
+  {{ csrf() }}
+  <div class="rejilla rejilla--3">
+    {{ texto('codigo', 'Código', true) }}
+    {{ texto('designacion', 'Designación oficial', true) }}
+    {{ texto('titulo', 'Título resumido (español)', true) }}
+  </div>
+  {{ texto('titulo_oficial', 'Título oficial') }}
+  <div class="rejilla rejilla--4">
+    {{ texto('edicion', 'Edición vigente') }}
+    {{ texto('edicion_referencia', 'Edición citada en la guía') }}
+    {{ texto('tipo_documento', 'Tipo de documento (IS, TR…)') }}
+    <div class="campo"><label for="grupo_id">Grupo / capítulo</label>
+      <select id="grupo_id" name="grupo_id"><option value="">— Sin grupo —</option>
+        {% for g in familia.grupos %}<option value="{{ g.id }}" {% if norma and norma.grupo_id == g.id %}selected{% endif %}>{{ g.nombre }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="rejilla rejilla--3">
+    {{ texto('tipo', 'Tipo (Tabla 6)') }}
+    {{ texto('orden', 'Orden', tipo='number') }}
+    {{ texto('palabras_clave', 'Palabras clave') }}
+  </div>
+  {{ area('audiencia', 'Audiencia', 2) }}
+  {{ area('proposito', 'Propósito', 3) }}
+  {{ area('introduccion', 'Introducción (paráfrasis propia con cita)', 8, 'Separe párrafos con una línea en blanco; use "- " para listas y **texto** para negrita.') }}
+  {{ area('contenido_principal', 'Contenido principal', 6) }}
+  {{ area('perfiles_relacionados', 'Perfiles relacionados', 2) }}
+  <h2>Acceso al documento (M3)</h2>
+  <div class="rejilla rejilla--3">
+    <div class="campo"><label for="tipo_acceso">Tipo de acceso</label>
+      <select id="tipo_acceso" name="tipo_acceso">{% for t in tipos_acceso %}<option {% if norma and norma.tipo_acceso == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    {{ texto('enlace_oficial', 'Enlace a la ficha oficial', tipo='url') }}
+    {{ texto('enlace_descarga', 'Enlace directo de descarga (solo si ISO lo ofrece sin costo)', tipo='url') }}
+  </div>
+  <div class="rejilla rejilla--2">
+    {{ area('nota_acceso', 'Nota de acceso', 2) }}
+    <div class="campo"><label for="enlace_verificado">Fecha de verificación del enlace</label><input id="enlace_verificado" name="enlace_verificado" type="date" value="{{ norma.enlace_verificado.isoformat() if norma and norma.enlace_verificado else '' }}"></div>
+  </div>
+  {{ area('fuentes', 'Fuentes consultadas (una por línea, formato APA)', 4) }}
+  <div class="campo"><label for="relacionadas">Normas vinculadas</label>
+    <select id="relacionadas" name="relacionadas" multiple size="6">
+      {% set ids = norma.relacionadas|map(attribute='id')|list if norma else [] %}
+      {% for n in familia.normas if not norma or n.id != norma.id %}<option value="{{ n.id }}" {% if n.id in ids %}selected{% endif %}>{{ n.codigo }} · {{ n.titulo }}</option>{% endfor %}
+    </select><small class="tenue">Ctrl/Cmd + clic para elegir varias.</small></div>
+  <div class="acciones"><button class="btn" type="submit">Guardar norma</button><a class="btn btn--sec" href="{{ url_for('admin.normas', familia_id=familia.id) }}">Volver</a></div>
+</form>
+
+{% if norma %}
+<form class="en-linea" method="post" action="{{ url_for('admin.norma_eliminar', norma_id=norma.id) }}" data-confirmar="¿Eliminar la norma {{ norma.codigo }} con sus apartados e ítems?" style="display:block;margin-top:.75rem">{{ csrf() }}
+  <button class="btn btn--peligro btn--chico" type="submit">Eliminar norma</button></form>
+
+<section class="tarjeta" style="margin-top:1rem">
+  <div class="titulo-pagina"><h2 style="margin:0">Apartados de la lista de verificación</h2>
+    <a class="btn btn--chico" href="{{ url_for('admin.apartado_form', norma_id=norma.id) }}">Nuevo apartado</a></div>
+  <div class="tabla-env"><table>
+    <thead><tr><th class="num">Orden</th><th>Código</th><th>Nombre</th><th>Proceso</th><th class="num">Ítems</th><th></th></tr></thead>
+    <tbody>{% for a in norma.apartados %}
+      <tr><td class="num">{{ a.orden }}</td><td><strong>{{ a.codigo }}</strong></td><td>{{ a.nombre }}</td><td>{{ a.proceso }}</td><td class="num">{{ a.items|length }}</td>
+        <td><a class="btn btn--sec btn--chico" href="{{ url_for('admin.apartado_form', apartado_id=a.id) }}">Editar e ítems</a></td></tr>
+    {% else %}<tr><td colspan="6" class="tenue">Sin apartados.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ 'Editar' if familia else 'Nueva' }} familia{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('admin.panel') }}">Administración</a> › {{ familia.codigo if familia else 'Nueva familia' }}</p>
+<section class="tarjeta" style="max-width:900px">
+  <h1>{{ 'Editar familia' if familia else 'Nueva familia de normas' }}</h1>
+  <form method="post">
+    {{ csrf() }}
+    <div class="rejilla rejilla--2">
+      <div class="campo"><label for="codigo">Código</label><input id="codigo" name="codigo" type="text" required value="{{ familia.codigo if familia else '' }}" placeholder="ISO 9001"></div>
+      <div class="campo"><label for="orden">Orden</label><input id="orden" name="orden" type="number" value="{{ familia.orden if familia else 0 }}"></div>
+    </div>
+    <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" type="text" required value="{{ familia.nombre if familia else '' }}"></div>
+    <div class="campo"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" rows="5">{{ familia.descripcion if familia else '' }}</textarea></div>
+    <div class="campo"><label for="fuentes">Fuentes (una por línea)</label><textarea id="fuentes" name="fuentes" rows="3">{{ familia.fuentes if familia else '' }}</textarea></div>
+    <div class="campo"><label for="grupos">Grupos de documentos (capítulos), uno por línea: <code>codigo | nombre</code></label>
+      <textarea id="grupos" name="grupos" rows="5">{% if familia %}{% for g in familia.grupos %}{{ g.codigo }} | {{ g.nombre }}
+{% endfor %}{% endif %}</textarea></div>
+    <label class="casilla"><input type="checkbox" name="activa" value="1" {% if not familia or familia.activa %}checked{% endif %}> Visible en la biblioteca</label>
+    <div class="acciones" style="margin-top:1rem"><button class="btn" type="submit">Guardar</button><a class="btn btn--sec" href="{{ url_for('admin.panel') }}">Cancelar</a></div>
+  </form>
+</section>
+{% endblock %}

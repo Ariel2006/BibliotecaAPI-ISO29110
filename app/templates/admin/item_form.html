@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Ítem{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('admin.panel') }}">Administración</a> › <a href="{{ url_for('admin.norma_form', norma_id=apartado.norma_id) }}">{{ apartado.norma.codigo }}</a> › <a href="{{ url_for('admin.apartado_form', apartado_id=apartado.id) }}">{{ apartado.codigo }}</a> › {{ item.codigo if item else 'Nuevo ítem' }}</p>
+<section class="tarjeta" style="max-width:900px">
+  <h1>{{ ('Ítem ' ~ item.codigo) if item else 'Nuevo ítem de verificación' }}</h1>
+  <form method="post">
+    {{ csrf() }}
+    <div class="rejilla rejilla--3">
+      <div class="campo"><label for="codigo">Código</label><input id="codigo" name="codigo" required value="{{ item.codigo if item else apartado.codigo ~ '.' ~ (apartado.items|length + 1) }}"></div>
+      <div class="campo"><label for="rol_responsable">Rol responsable</label><input id="rol_responsable" name="rol_responsable" value="{{ item.rol_responsable if item else '' }}" placeholder="GP, LT"></div>
+      <div class="campo"><label for="orden">Orden</label><input id="orden" name="orden" type="number" value="{{ item.orden if item else apartado.items|length + 1 }}"></div>
+    </div>
+    <div class="campo"><label for="enunciado">Ítem a verificar</label><textarea id="enunciado" name="enunciado" rows="3" required>{{ item.enunciado if item else '' }}</textarea></div>
+    <div class="campo"><label for="producto_esperado">Evidencia esperada</label><textarea id="producto_esperado" name="producto_esperado" rows="2">{{ item.producto_esperado if item else '' }}</textarea></div>
+    <div class="acciones"><button class="btn" type="submit">Guardar ítem</button><a class="btn btn--sec" href="{{ url_for('admin.apartado_form', apartado_id=apartado.id) }}">Volver</a></div>
+  </form>
+</section>
+{% if item %}
+<form method="post" action="{{ url_for('admin.item_eliminar', item_id=item.id) }}" data-confirmar="¿Eliminar el ítem {{ item.codigo }}? Las respuestas registradas para él también se eliminarán." style="margin-top:.75rem">{{ csrf() }}
+  <button class="btn btn--peligro btn--chico" type="submit">Eliminar ítem</button></form>
+{% endif %}
+{% endblock %}

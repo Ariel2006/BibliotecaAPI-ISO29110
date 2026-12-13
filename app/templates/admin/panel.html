@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Administración{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><p class="miga">M7 · Administración</p><h1>Administración del contenido y los usuarios</h1>
+    <p>Registre nuevas familias de normas (por ejemplo ISO 9001 o ISO/IEC 25010) sin modificar el código: desde los formularios o importando un archivo YAML/JSON.</p></div>
+  <div class="acciones">
+    <a class="btn" href="{{ url_for('admin.familia_form') }}">Nueva familia</a>
+    <a class="btn btn--sec" href="{{ url_for('admin.importar') }}">Importar YAML/JSON</a>
+    <a class="btn btn--sec" href="{{ url_for('admin.usuarios') }}">Usuarios ({{ usuarios|length }})</a>
+  </div>
+</div>
+<section class="tarjeta">
+  <h2>Familias de normas</h2>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Código</th><th>Nombre</th><th class="num">Grupos</th><th class="num">Normas</th><th class="num">Ítems</th><th>Activa</th><th>Acciones</th></tr></thead>
+    <tbody>{% for f in familias %}
+      <tr><td><strong>{{ f.codigo }}</strong></td><td>{{ f.nombre }}</td><td class="num">{{ f.grupos|length }}</td><td class="num">{{ f.normas|length }}</td>
+        <td class="num">{{ f.normas|sum(attribute='total_items') }}</td><td>{{ 'Sí' if f.activa else 'No' }}</td>
+        <td><div class="acciones">
+          <a class="btn btn--chico" href="{{ url_for('admin.normas', familia_id=f.id) }}">Normas</a>
+          <a class="btn btn--sec btn--chico" href="{{ url_for('admin.familia_form', familia_id=f.id) }}">Editar</a>
+          <a class="btn btn--texto btn--chico" href="{{ url_for('admin.familia_exportar', familia_id=f.id, formato='yaml') }}">Exportar YAML</a>
+          <a class="btn btn--texto btn--chico" href="{{ url_for('admin.familia_exportar', familia_id=f.id, formato='json') }}">JSON</a>
+          <form class="en-linea" method="post" action="{{ url_for('admin.familia_eliminar', familia_id=f.id) }}" data-confirmar="¿Eliminar la familia {{ f.codigo }} y todo su contenido?">{{ csrf() }}<button class="btn btn--texto btn--chico" type="submit">Eliminar</button></form>
+        </div></td></tr>
+    {% else %}<tr><td colspan="7" class="tenue">No hay familias. Importe un archivo.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

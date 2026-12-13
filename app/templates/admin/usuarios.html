@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><p class="miga"><a href="{{ url_for('admin.panel') }}">Administración</a> › Usuarios</p><h1>Usuarios y roles</h1></div></div>
+<div class="rejilla rejilla--3" style="margin-bottom:1rem">
+  {% for r in roles %}<div class="tarjeta"><strong>{{ r|capitalize }}</strong><p class="tenue" style="margin:.25rem 0 0;font-size:.9rem">{{ descripcion_roles[r] }}</p></div>{% endfor %}
+</div>
+<section class="tarjeta">
+  <div class="tabla-env"><table>
+    <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Activo</th><th>Último acceso</th><th></th></tr></thead>
+    <tbody>{% for u in usuarios %}
+      <tr><td>{{ u.nombre }}</td><td>{{ u.correo }}</td><td>{{ u.rol }}</td><td>{{ 'Sí' if u.activo else 'No' }}</td><td>{{ u.ultimo_acceso|fecha_hora }}</td>
+        <td><div class="acciones"><a class="btn btn--sec btn--chico" href="{{ url_for('admin.usuario_form', usuario_id=u.id) }}">Editar</a>
+          {% if u.id != current_user.id %}<form class="en-linea" method="post" action="{{ url_for('admin.usuario_eliminar', usuario_id=u.id) }}" data-confirmar="¿Eliminar al usuario {{ u.correo }}?">{{ csrf() }}<button class="btn btn--texto btn--chico" type="submit">Eliminar</button></form>{% endif %}</div></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="tarjeta" style="margin-top:1rem;max-width:900px">
+  <h2>Nuevo usuario</h2>
+  <form method="post">
+    {{ csrf() }}
+    <div class="rejilla rejilla--2">
+      <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" required value="{{ datos.get('nombre','') }}"></div>
+      <div class="campo"><label for="correo">Correo</label><input id="correo" name="correo" type="email" required value="{{ datos.get('correo','') }}"></div>
+      <div class="campo"><label for="rol">Rol</label><select id="rol" name="rol">{% for r in roles %}<option {% if datos.get('rol') == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="password">Contraseña inicial</label><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"><small class="tenue">Mínimo 8 caracteres con letras y números.</small></div>
+    </div>
+    <button class="btn" type="submit">Crear usuario</button>
+  </form>
+</section>
+{% endblock %}

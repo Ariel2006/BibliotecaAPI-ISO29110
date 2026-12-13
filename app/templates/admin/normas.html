@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import acceso_badge %}
+{% block titulo %}Normas · {{ familia.codigo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><p class="miga"><a href="{{ url_for('admin.panel') }}">Administración</a> › {{ familia.codigo }}</p><h1>Normas de {{ familia.codigo }}</h1></div>
+  <div class="acciones">
+    <a class="btn" href="{{ url_for('admin.norma_form', familia_id=familia.id) }}">Nueva norma</a>
+    <a class="btn btn--sec" href="{{ url_for('admin.familia_form', familia_id=familia.id) }}">Editar familia</a>
+    <a class="btn btn--sec" href="{{ url_for('biblioteca.indice', familia=familia.id) }}">Ver en la biblioteca</a>
+  </div>
+</div>
+<section class="tarjeta">
+  <div class="tabla-env"><table>
+    <thead><tr><th class="num">Orden</th><th>Código</th><th>Designación / título</th><th>Grupo</th><th>Acceso</th><th class="num">Apartados</th><th class="num">Ítems</th><th></th></tr></thead>
+    <tbody>{% for n in familia.normas %}
+      <tr><td class="num">{{ n.orden }}</td><td><strong>{{ n.codigo }}</strong></td><td>{{ n.designacion }}<br><small class="tenue">{{ n.titulo }}</small></td>
+        <td>{{ n.grupo.nombre if n.grupo else '—' }}</td><td>{{ acceso_badge(n.tipo_acceso) }}</td><td class="num">{{ n.apartados|length }}</td><td class="num">{{ n.total_items }}</td>
+        <td><a class="btn btn--sec btn--chico" href="{{ url_for('admin.norma_form', norma_id=n.id) }}">Editar</a></td></tr>
+    {% else %}<tr><td colspan="8" class="tenue">Sin normas.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

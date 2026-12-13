@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Importar contenido{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('admin.panel') }}">Administración</a> › Importar</p>
+<div class="rejilla rejilla--2" style="align-items:start">
+  <section class="tarjeta">
+    <h1>Importar una familia de normas</h1>
+    <p>Cargue un archivo <code>.yaml</code> o <code>.json</code> con las claves <code>familia</code> y <code>normas</code>. Si la familia ya existe, su contenido se actualiza por código y se conservan las evaluaciones.</p>
+    <form method="post" enctype="multipart/form-data">
+      {{ csrf() }}
+      <div class="campo"><label for="archivo">Archivo</label><input id="archivo" name="archivo" type="file" accept=".yaml,.yml,.json" required></div>
+      <label class="casilla"><input type="checkbox" name="eliminar" value="1"> Eliminar normas, apartados e ítems que no estén en el archivo (las normas con evaluaciones se conservan)</label>
+      <p style="margin-top:1rem"><button class="btn" type="submit">Importar</button></p>
+    </form>
+  </section>
+  <section class="tarjeta">
+    <h2>Formato mínimo</h2>
+<pre style="font-size:.8rem;background:var(--verde-50);padding:.8rem;border-radius:8px;overflow:auto">familia:
+  codigo: ISO/IEC 25010
+  nombre: Calidad del producto de software
+  grupos:
+    - codigo: modelos
+      nombre: Modelos de calidad
+normas:
+  - codigo: 25010
+    grupo: modelos
+    designacion: ISO/IEC 25010:2023
+    titulo: Modelo de calidad del producto
+    edicion: "2023"
+    tipo_acceso: pago      # gratuito | pago | institucional
+    enlace_oficial: https://www.iso.org/...
+    proposito: ...
+    introduccion: ...
+    relacionadas: []
+    apartados:
+      - codigo: CAL.1
+        nombre: Adecuación funcional
+        proceso: Características
+        items:
+          - codigo: CAL.1.1
+            enunciado: ...
+            producto_esperado: ...
+            rol: AN</pre>
+    <p class="tenue" style="font-size:.85rem">Ejemplo completo en <code>contenido/ejemplos/iso-iec-25010-ejemplo.yaml</code>. Use «Exportar YAML» en el panel para obtener la plantilla de una familia existente.</p>
+  </section>
+</div>
+{% endblock %}

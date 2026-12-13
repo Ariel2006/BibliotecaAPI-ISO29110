@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Editar usuario{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('admin.panel') }}">Administración</a> › <a href="{{ url_for('admin.usuarios') }}">Usuarios</a> › {{ usuario.correo }}</p>
+<section class="tarjeta" style="max-width:760px">
+  <h1>Editar usuario</h1>
+  <p class="tenue">{{ usuario.correo }}</p>
+  <form method="post">
+    {{ csrf() }}
+    <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" required value="{{ usuario.nombre }}"></div>
+    <div class="campo"><label for="rol">Rol</label><select id="rol" name="rol">{% for r in roles %}<option {% if usuario.rol == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+      <small class="tenue">{{ descripcion_roles[usuario.rol] }}</small></div>
+    <label class="casilla"><input type="checkbox" name="activo" value="1" {% if usuario.activo %}checked{% endif %}> Cuenta activa</label>
+    <div class="campo" style="margin-top:.75rem"><label for="password">Nueva contraseña (dejar vacío para no cambiarla)</label><input id="password" name="password" type="password" autocomplete="new-password"></div>
+    <div class="acciones"><button class="btn" type="submit">Guardar</button><a class="btn btn--sec" href="{{ url_for('admin.usuarios') }}">Cancelar</a></div>
+  </form>
+</section>
+{% endblock %}
