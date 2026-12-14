@@ -240,8 +240,6 @@ details.detalle summary { cursor: pointer; font-size: .85rem; color: var(--verde
 .login__lado ul { color: #d6ecdd; padding-left: 1.1rem; }
 .login__form { display: flex; align-items: center; justify-content: center; padding: 2rem; }
 .login__form .tarjeta { width: 100%; max-width: 400px; }
-.credenciales { font-size: .82rem; background: var(--verde-50); border: 1px dashed var(--verde-700); border-radius: 8px; padding: .6rem .8rem; margin-top: 1rem; }
-.credenciales code { font-size: .8rem; }
 
 /* M8 SoftQuality */
 [hidden] { display: none !important; }

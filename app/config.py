@@ -46,9 +46,6 @@ class Config:
     BLOQUEO_LOGIN_MINUTOS = 10
 
     NOMBRE_SISTEMA = "ISO-Guía 29110"
-    # Muestra las credenciales de prueba en la pantalla de inicio de sesión
-    # (útil para la revisión del docente; desactivar con MOSTRAR_USUARIOS_PRUEBA=0).
-    MOSTRAR_USUARIOS_PRUEBA = os.environ.get("MOSTRAR_USUARIOS_PRUEBA", "1") == "1"
 
 
 class DesarrolloConfig(Config):

@@ -104,7 +104,7 @@ docker compose up --build           # http://localhost:8000
 | Evaluador | `evaluador@isoguia.local` | `Evaluador2026` |
 | Consultor | `consultor@isoguia.local` | `Consultor2026` |
 
-Cámbielas en un despliegue público (Administración › Usuarios) y defina `MOSTRAR_USUARIOS_PRUEBA=0` para ocultarlas en la pantalla de inicio de sesión.
+Por seguridad, la pantalla de inicio de sesión no muestra estas credenciales. Cámbielas en un despliegue público (Administración › Usuarios).
 
 ## Comandos útiles
 
