@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf %}
+{% from "softquality/_macros_sq.html" import pastilla with context %}
 {% block titulo %}Administración{% endblock %}
 {% block contenido %}
 <div class="titulo-pagina">
   <div><p class="miga">M7 · Administración</p><h1>Administración del contenido y los usuarios</h1>
-    <p>Registre nuevas familias de normas (por ejemplo ISO 9001 o ISO/IEC 25010) sin modificar el código: desde los formularios o importando un archivo YAML/JSON.</p></div>
+    <p>Registre nuevas familias de normas (por ejemplo ISO 9001 o ISO/IEC 25010) sin modificar el código: desde los formularios o importando un archivo YAML/JSON. Aquí también se depuran las organizaciones y los proyectos que ya no se usan.</p></div>
   <div class="acciones">
     <a class="btn" href="{{ url_for('admin.familia_form') }}">Nueva familia</a>
     <a class="btn btn--sec" href="{{ url_for('admin.importar') }}">Importar YAML/JSON</a>
@@ -28,4 +29,34 @@
     {% else %}<tr><td colspan="7" class="tenue">No hay familias. Importe un archivo.</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
+<section class="tarjeta" id="organizaciones">
+  <h2>Organizaciones registradas</h2>
+  <p class="tenue">Las registra el evaluador. Eliminar una organización borra también sus evaluaciones e historial{% if config.SOFTQUALITY_ACTIVO %} y sus proyectos de SoftQuality{% endif %}.</p>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Organización</th><th class="num">Personas</th><th>Perfil objetivo</th><th class="num">Evaluaciones</th><th>Registrada por</th><th>Acciones</th></tr></thead>
+    <tbody>{% for o in organizaciones %}
+      <tr><td><strong>{{ o.nombre|nombre_corto }}</strong>{% if o.sector %}<br><small class="tenue">{{ o.sector }}</small>{% endif %}</td>
+        <td class="num">{{ o.numero_personas }}</td><td>{{ o.perfil_objetivo }}</td><td class="num">{{ o.evaluaciones|length }}</td>
+        <td>{{ o.creada_por.nombre|nombre_principal if o.creada_por else '—' }}</td>
+        <td><div class="acciones">
+          <a class="btn btn--sec btn--chico" href="{{ url_for('tablero.organizacion', org_id=o.id) }}">Ver tablero</a>
+          <form class="en-linea" method="post" action="{{ url_for('evaluacion.eliminar_organizacion', org_id=o.id) }}" data-confirmar="¿Eliminar «{{ o.nombre }}» con todas sus evaluaciones?">{{ csrf() }}<button class="btn btn--texto btn--chico" type="submit">Eliminar</button></form>
+        </div></td></tr>
+    {% else %}<tr><td colspan="6" class="tenue">Todavía no hay organizaciones.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% if config.SOFTQUALITY_ACTIVO %}
+<section class="tarjeta" id="proyectos">
+  <h2>Proyectos de SoftQuality</h2>
+  <p class="tenue">Los gestiona el evaluador. Eliminar un proyecto borra sus requisitos, tareas, pruebas, defectos y evidencias.</p>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Proyecto</th><th>Organización</th><th>Estado</th><th>Informe</th><th>Acciones</th></tr></thead>
+    <tbody>{% for p in proyectos %}
+      <tr><td><strong>{{ p.codigo }}</strong> · {{ p.nombre }}</td><td><small>{{ p.organizacion.nombre }}</small></td><td>{{ pastilla(p.estado, 'proyecto') }}</td>
+        <td><a class="btn btn--sec btn--chico" href="{{ url_for('softquality.informe', proyecto_id=p.id, formato='pdf') }}">PDF</a></td>
+        <td><form class="en-linea" method="post" action="{{ url_for('softquality.eliminar_proyecto', proyecto_id=p.id) }}" data-confirmar="¿Eliminar el proyecto {{ p.codigo }} con todos sus registros?">{{ csrf() }}<button class="btn btn--texto btn--chico" type="submit">Eliminar</button></form></td></tr>
+    {% else %}<tr><td colspan="5" class="tenue">Todavía no hay proyectos.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
 {% endblock %}

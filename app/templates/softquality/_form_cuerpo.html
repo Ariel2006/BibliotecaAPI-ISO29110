@@ -32,11 +32,7 @@
       <a class="btn btn--texto" href="{{ cancelar }}">Cancelar</a>
     </div>
   </form>
-  {% if proyecto and not entidad and current_user.es_admin %}
-  <form class="zona-peligro" method="post" action="{{ url_for('softquality.eliminar_proyecto', proyecto_id=proyecto.id) }}" data-confirmar="¿Eliminar {{ proyecto.codigo }} con todos sus requisitos, tareas, pruebas, defectos y evidencias?">
-    {{ csrf() }}
-    <button class="btn btn--peligro btn--chico" type="submit">Eliminar proyecto</button>
-    <small>Borra el proyecto y todos sus registros. Solo administradores.</small>
-  </form>
+  {% if proyecto and not entidad %}
+  <p class="tenue"><small>Solo el administrador puede eliminar un proyecto completo (Administración › Proyectos de SoftQuality).</small></p>
   {% endif %}
 </section>

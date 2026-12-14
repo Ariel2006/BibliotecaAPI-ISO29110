@@ -85,6 +85,6 @@ git push -u origin main
 
 ```bash
 pip install -r requirements-dev.txt
-pytest --cov=app          # deben pasar las 93 pruebas
+pytest --cov=app          # deben pasar las 109 pruebas
 git tag v1.0-entrega && git push --tags
 ```

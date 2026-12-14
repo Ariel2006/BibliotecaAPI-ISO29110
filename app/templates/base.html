@@ -24,11 +24,11 @@
       </form>
       <div class="usuario">
         {% if org_activa %}
-        <a class="chip chip--org" href="{{ url_for('tablero.organizacion', org_id=org_activa.id) }}" title="Organización activa">
-          <span aria-hidden="true">●</span> {{ org_activa.nombre|truncate(34, True, '…') }}
+        <a class="chip chip--org" href="{{ url_for('tablero.organizacion', org_id=org_activa.id) }}" title="Organización activa: {{ org_activa.nombre }}">
+          <span aria-hidden="true">●</span> <span class="chip__texto">{{ org_activa.nombre|nombre_corto }}</span>
         </a>
         {% endif %}
-        <a class="perfil" href="{{ url_for('auth.perfil') }}" title="{{ current_user.nombre }} · Mi perfil y contraseña">
+        <a class="perfil" href="{{ url_for('auth.perfil') }}" title="{{ current_user.nombre }} · Rol {{ current_user.rol }}: vea qué puede hacer y cambie su contraseña">
           <span class="perfil__avatar" aria-hidden="true">{{ current_user.nombre|iniciales }}</span>
           <span class="perfil__datos">
             <span class="perfil__nombre">{{ current_user.nombre|nombre_principal }}</span>
@@ -52,10 +52,12 @@
       <a href="{{ url_for('principal.inicio') }}" {% if ep == 'principal.inicio' %}aria-current="page"{% endif %}>Inicio</a>
       <a href="{{ url_for('biblioteca.indice') }}" {% if ep in ('biblioteca.indice','biblioteca.ficha','biblioteca.buscar') %}aria-current="page"{% endif %}>M1–M3 Biblioteca</a>
       <a href="{{ url_for('biblioteca.mapa') }}" {% if ep == 'biblioteca.mapa' %}aria-current="page"{% endif %}>Mapa de la familia</a>
+      {% if current_user.puede_evaluar %}
       <a href="{{ url_for('evaluacion.organizaciones') }}" {% if ep.startswith('evaluacion.') %}aria-current="page"{% endif %}>M4 Verificación</a>
+      {% endif %}
       <a href="{{ url_for('tablero.indice') }}" {% if ep.startswith('tablero.') %}aria-current="page"{% endif %}>M5 Tablero</a>
       <a href="{{ url_for('reportes.indice') }}" {% if ep.startswith('reportes.') %}aria-current="page"{% endif %}>M6 Reportes</a>
-      {% if config.SOFTQUALITY_ACTIVO %}
+      {% if config.SOFTQUALITY_ACTIVO and current_user.ve_softquality %}
       <a href="{{ url_for('softquality.indice') }}" {% if ep.startswith('softquality.') %}aria-current="page"{% endif %}>M8 SoftQuality</a>
       {% endif %}
       {% if current_user.es_admin %}

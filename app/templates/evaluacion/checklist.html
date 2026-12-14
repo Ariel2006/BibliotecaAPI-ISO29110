@@ -47,7 +47,7 @@
 </div>
 
 {% if not editable %}
-<p class="aviso aviso--info">{% if not evaluacion.abierta %}Evaluación cerrada: se muestra en modo de solo lectura.{% else %}Su rol ({{ current_user.rol }}) solo permite consultar.{% endif %}</p>
+<p class="aviso-linea">Evaluación cerrada: se muestra en modo de solo lectura. Para seguir midiendo el avance, use «Nueva evaluación a partir de esta».</p>
 {% endif %}
 {% if historial|length > 1 %}
 <p class="tenue" style="font-size:.88rem">Historial: {% for h in historial %}<a href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id, evaluacion=h.id) }}" {% if h.id == evaluacion.id %}aria-current="true" style="font-weight:700"{% endif %}>#{{ h.id }} {{ h.fecha|fecha }} ({{ h.porcentaje|pct }})</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>

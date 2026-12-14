@@ -84,10 +84,25 @@ def iniciales(nombre: str) -> str:
     return (letras or "?").upper()
 
 
+def nombre_corto(nombre: str) -> str:
+    """Quita la aclaración final entre paréntesis: «DevAndina Software (organización de ejemplo)» → «DevAndina Software»."""
+    nombre = (nombre or "").strip()
+    corto = re.sub(r"\s*\([^()]*\)\s*$", "", nombre).strip()
+    return corto or nombre
+
+
+def aclaracion(nombre: str) -> str:
+    """Texto final entre paréntesis: «DevAndina Software (organización de ejemplo)» → «organización de ejemplo»."""
+    m = re.search(r"\(([^()]*)\)\s*$", (nombre or "").strip())
+    return m.group(1).strip() if m else ""
+
+
 def registrar_filtros(app):
     app.jinja_env.filters["nombre_principal"] = lambda n: partes_nombre(n)[0]
     app.jinja_env.filters["nombre_detalle"] = lambda n: partes_nombre(n)[1]
     app.jinja_env.filters["iniciales"] = iniciales
+    app.jinja_env.filters["nombre_corto"] = nombre_corto
+    app.jinja_env.filters["aclaracion"] = aclaracion
     app.jinja_env.filters["anio"] = anio
     app.jinja_env.filters["parrafos"] = parrafos
     app.jinja_env.filters["lineas"] = lineas

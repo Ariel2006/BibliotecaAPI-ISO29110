@@ -23,7 +23,7 @@ Proyecto individual.
 | **M4 Lista de verificación** | Ítems por proceso → actividad → tarea; valores Cumple / Cumple parcialmente / No cumple / No aplica; responsable, fecha, observación, acción de mejora y evidencias (archivo o enlace). Guardado inmediato. | `app/presentacion/evaluacion.py`, `app/negocio/evaluaciones.py` |
 | **M5 Tablero de estado** | Porcentaje y estado por norma, por proceso, por actividad y por organización; gráficos; brechas; historial de evaluaciones. | `app/presentacion/tablero.py` |
 | **M6 Reportes** | PDF y hoja de cálculo (.xlsx, con la fórmula en celdas) con fecha de generación y responsable. | `app/negocio/reportes.py` |
-| **M7 Administración** | CRUD de familias, normas, apartados, ítems y usuarios; roles administrador / evaluador / consultor; importación y exportación YAML/JSON. | `app/presentacion/admin.py`, `app/negocio/importador.py` |
+| **M7 Administración** | CRUD de familias, normas, apartados, ítems y usuarios; roles administrador / evaluador / consultor (ver [Usuarios de prueba y roles](#usuarios-de-prueba-y-roles)); importación y exportación YAML/JSON; depuración de organizaciones y proyectos. | `app/presentacion/admin.py`, `app/negocio/importador.py` |
 | **M8 SoftQuality** | Gestión de calidad de los proyectos de cada organización: requisitos con criterio de aceptación, tareas ligadas a las actividades GP/IS del Perfil Básico (tabla y kanban), casos y ejecuciones de prueba, registro de defectos, evidencias que se envían a la lista de verificación, matriz de trazabilidad, indicadores, criterios de salida e informe PDF/XLSX. | `app/presentacion/softquality.py`, `app/negocio/softquality.py`, `app/negocio/reportes_sq.py` |
 
 ### Cálculo del estado (sección 4.5 de la guía)
@@ -50,7 +50,7 @@ Decisiones documentadas en `app/negocio/cumplimiento.py`: los ítems sin respond
 - **Indicadores:** cobertura de requisitos por pruebas, tasa de aprobación, defectos abiertos por severidad, densidad de defectos, avance del plan frente al tiempo y desviación de esfuerzo.
 - **Criterios de salida** (IS.5/IS.6): todos los requisitos con casos, todos los casos ejecutados y aprobados, sin defectos críticos ni altos abiertos, requisitos verificados y tareas completadas. El estado de calidad es «Listo para entregar», «En curso», «En riesgo» o «Sin datos».
 - **Integración con M4:** cada evidencia del proyecto puede ligarse a un ítem de ISO/IEC 29110-5-1-2 y enviarse a la evaluación abierta de la organización.
-- Un proyecto «Cerrado» queda en solo lectura. Consultores: solo lectura; solo el administrador elimina proyectos.
+- Un proyecto «Cerrado» queda en solo lectura. El evaluador gestiona el módulo, el consultor ve el tablero de calidad y la trazabilidad, y solo el administrador elimina proyectos (desde M7).
 - El módulo se puede ocultar sin tocar el código con la variable de entorno `SOFTQUALITY_ACTIVO=0`.
 
 ## Tecnología y arquitectura
@@ -95,16 +95,67 @@ flask --app run.py run
 docker compose up --build           # http://localhost:8000
 ```
 
-## Usuarios de prueba
+## Usuarios de prueba y roles
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador (docente) | `docente@isoguia.local` | `Docente2026` |
-| Administrador | `admin@isoguia.local` | `Admin2026` |
-| Evaluador | `evaluador@isoguia.local` | `Evaluador2026` |
-| Consultor | `consultor@isoguia.local` | `Consultor2026` |
+Hay **tres roles**. Cada cuenta entra con uno de ellos y el sistema le muestra **solo lo que ese rol puede hacer**: cambian el menú, la página de inicio y los botones de cada pantalla.
+
+| Cuenta (correo) | Contraseña | Rol | Para qué usarla |
+|---|---|---|---|
+| `docente@isoguia.local` | `Docente2026` | Administrador | Cuenta del Ing. Diego Gamboa para revisar la administración |
+| `admin@isoguia.local` | `Admin2026` | Administrador | Mantener el contenido y los usuarios |
+| `evaluador@isoguia.local` | `Evaluador2026` | Evaluador | Evaluar organizaciones y gestionar la calidad (SoftQuality) |
+| `consultor@isoguia.local` | `Consultor2026` | Consultor | Solo consultar resultados |
 
 Por seguridad, la pantalla de inicio de sesión no muestra estas credenciales. Cámbielas en un despliegue público (Administración › Usuarios).
+
+### Administrador: mantiene la plataforma (no evalúa)
+
+- **Ve en el menú:** Inicio · Biblioteca · Mapa · M5 Tablero · M6 Reportes · M7 Administración.
+- **Puede:**
+  - registrar, editar, importar y exportar familias, normas, apartados e ítems de verificación;
+  - crear usuarios, asignarles un rol, cambiar su contraseña y desactivarlos;
+  - eliminar organizaciones y proyectos de SoftQuality que ya no se usan;
+  - supervisar el cumplimiento en el tablero y descargar todos los reportes.
+- **No puede:** marcar ítems, adjuntar evidencias ni cerrar evaluaciones, ni registrar requisitos, pruebas o defectos. Eso le corresponde al evaluador.
+
+### Evaluador: aplica la norma en las organizaciones
+
+- **Ve en el menú:** Inicio · Biblioteca · Mapa · M4 Verificación · M5 Tablero · M6 Reportes · M8 SoftQuality.
+- **Puede:**
+  - registrar y editar las organizaciones que evalúa;
+  - aplicar la lista de verificación: marcar cada ítem, anotar responsable y observación, y adjuntar evidencias;
+  - cerrar una evaluación y abrir una nueva para medir el avance en el tiempo;
+  - gestionar en SoftQuality proyectos, requisitos, tareas, pruebas, defectos y evidencias;
+  - ver el tablero y descargar los reportes.
+- **No puede:** modificar el contenido de las normas, administrar usuarios ni eliminar organizaciones o proyectos.
+
+### Consultor: solo consulta
+
+- **Ve en el menú:** Inicio · Biblioteca · Mapa · M5 Tablero · M6 Reportes · M8 SoftQuality (solo el tablero de calidad y la trazabilidad).
+- **Puede:**
+  - consultar la biblioteca, las fichas y el mapa de la familia ISO/IEC 29110;
+  - ver el tablero de cumplimiento de cada organización y su historial;
+  - ver el estado de calidad y la trazabilidad de los proyectos;
+  - descargar los reportes en PDF y hoja de cálculo.
+- **No puede:** registrar, modificar ni eliminar información. Tampoco abre las listas de verificación para marcarlas; las ve completas en el PDF del reporte.
+
+### Resumen de permisos
+
+| Acción | Administrador | Evaluador | Consultor |
+|---|:---:|:---:|:---:|
+| Consultar biblioteca, fichas y mapa (M1–M3) | Sí | Sí | Sí |
+| Editar normas, apartados e ítems; importar y exportar (M7) | Sí | — | — |
+| Crear usuarios y asignar roles (M7) | Sí | — | — |
+| Registrar y editar organizaciones (M4) | — | Sí | — |
+| Marcar ítems, adjuntar evidencias y cerrar evaluaciones (M4) | — | Sí | — |
+| Ver el tablero y descargar reportes (M5, M6) | Sí | Sí | Sí |
+| Gestionar requisitos, tareas, pruebas, defectos y evidencias (M8) | — | Sí | — |
+| Ver el estado de calidad y la trazabilidad (M8) | En M6 Reportes | Sí | Sí |
+| Eliminar organizaciones y proyectos | Sí | — | — |
+
+**¿Por qué el administrador no evalúa?** Por **separación de funciones**, un principio de aseguramiento de la calidad: quien define los ítems contra los que se evalúa no debe calificar, y quien evalúa no puede cambiar las reglas. Si se necesita que una persona haga ambas cosas, se le crean dos cuentas.
+
+**Cómo se aplica:** el menú y los botones se ocultan según el rol, y además cada ruta está protegida en el servidor. Si alguien escribe a mano la dirección de una pantalla de otro rol, el sistema responde «403: Su rol no tiene permiso». Lo comprueban las pruebas de `tests/test_roles.py`. Los permisos están definidos en un solo lugar: `PERFILES_ROL` en `app/negocio/seguridad.py`. Esa misma lista se muestra en la página de inicio y en «Mi perfil».
 
 ## Comandos útiles
 
@@ -114,7 +165,7 @@ Por seguridad, la pantalla de inicio de sesión no muestra estas credenciales. C
 | `flask --app run.py cargar-contenido [ruta] [--sincronizar]` | Vuelve a cargar los YAML tras corregirlos (actualiza por código, conserva evaluaciones). |
 | `flask --app run.py crear-usuario` | Crea un usuario pidiendo la contraseña de forma oculta. |
 | `flask --app run.py verificar-enlaces` | Comprueba (con internet) que los enlaces oficiales respondan y actualiza la fecha de verificación. |
-| `pytest --cov=app` | Ejecuta las 93 pruebas automatizadas con cobertura. |
+| `pytest --cov=app` | Ejecuta las 109 pruebas automatizadas con cobertura. |
 
 ## Agregar otra familia de normas (sin tocar el código)
 

@@ -43,7 +43,7 @@ from app.datos.softquality import (
 from app.extensiones import db
 from app.negocio import reportes_sq
 from app.negocio import softquality as sq
-from app.negocio.seguridad import requiere_admin, requiere_evaluador
+from app.negocio.seguridad import requiere_admin, requiere_calidad, requiere_evaluador
 
 bp = Blueprint("softquality", __name__, url_prefix="/softquality")
 
@@ -188,7 +188,7 @@ def _volver(proyecto, entidad, objeto=None):
 # --- Proyectos ---------------------------------------------------------------------------
 
 @bp.route("/")
-@login_required
+@requiere_calidad
 def indice():
     org_id = request.args.get("org", type=int)
     consulta = Proyecto.query
@@ -245,11 +245,11 @@ def eliminar_proyecto(proyecto_id):
     nombre = f"{proyecto.codigo} · {proyecto.nombre}"
     sq.eliminar_proyecto(proyecto)
     flash(f"Proyecto {nombre} eliminado con todos sus registros.", "ok")
-    return redirect(url_for("softquality.indice"))
+    return redirect(url_for("admin.panel") + "#proyectos")
 
 
 @bp.route("/proyectos/<int:proyecto_id>")
-@login_required
+@requiere_calidad
 def proyecto(proyecto_id):
     proyecto = _proyecto(proyecto_id)
     m = sq.metricas(proyecto)
@@ -260,7 +260,7 @@ def proyecto(proyecto_id):
 # --- Listas por entidad ------------------------------------------------------------------
 
 @bp.route("/proyectos/<int:proyecto_id>/requisitos")
-@login_required
+@requiere_evaluador
 def requisitos(proyecto_id):
     proyecto = _proyecto(proyecto_id)
     filtro = request.args.get("estado", "")
@@ -271,7 +271,7 @@ def requisitos(proyecto_id):
 
 
 @bp.route("/proyectos/<int:proyecto_id>/tareas")
-@login_required
+@requiere_evaluador
 def tareas(proyecto_id):
     proyecto = _proyecto(proyecto_id)
     vista = "kanban" if request.args.get("vista") == "kanban" else "tabla"
@@ -298,7 +298,7 @@ def estado_tarea(tarea_id):
 
 
 @bp.route("/proyectos/<int:proyecto_id>/casos")
-@login_required
+@requiere_evaluador
 def casos(proyecto_id):
     proyecto = _proyecto(proyecto_id)
     filtro = request.args.get("resultado", "")
@@ -309,7 +309,7 @@ def casos(proyecto_id):
 
 
 @bp.route("/casos/<int:caso_id>", methods=["GET", "POST"])
-@login_required
+@requiere_evaluador
 def caso(caso_id):
     caso = db.session.get(CasoPrueba, caso_id) or abort(404)
     if request.method == "POST":
@@ -331,7 +331,7 @@ def caso(caso_id):
 
 
 @bp.route("/proyectos/<int:proyecto_id>/defectos")
-@login_required
+@requiere_evaluador
 def defectos(proyecto_id):
     proyecto = _proyecto(proyecto_id)
     filtro = request.args.get("estado", "")
@@ -346,7 +346,7 @@ def defectos(proyecto_id):
 
 
 @bp.route("/proyectos/<int:proyecto_id>/trazabilidad")
-@login_required
+@requiere_calidad
 def trazabilidad(proyecto_id):
     proyecto = _proyecto(proyecto_id)
     return render_template("softquality/trazabilidad.html", proyecto=proyecto, pestana="trazabilidad",
@@ -411,7 +411,7 @@ def eliminar(entidad, objeto_id):
 # --- Evidencias ----------------------------------------------------------------------------
 
 @bp.route("/proyectos/<int:proyecto_id>/evidencias", methods=["GET", "POST"])
-@login_required
+@requiere_evaluador
 def evidencias(proyecto_id):
     proyecto = _proyecto(proyecto_id)
     if request.method == "POST":
@@ -430,7 +430,7 @@ def evidencias(proyecto_id):
 
 
 @bp.route("/evidencias/<int:evidencia_id>")
-@login_required
+@requiere_evaluador
 def descargar_evidencia(evidencia_id):
     evidencia = db.session.get(EvidenciaCalidad, evidencia_id) or abort(404)
     if evidencia.tipo == "enlace":

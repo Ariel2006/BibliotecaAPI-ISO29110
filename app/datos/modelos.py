@@ -190,8 +190,26 @@ class Usuario(UserMixin, db.Model):
         return self.rol == "administrador"
 
     @property
+    def es_evaluador(self) -> bool:
+        return self.rol == "evaluador"
+
+    @property
+    def es_consultor(self) -> bool:
+        return self.rol == "consultor"
+
+    @property
     def puede_evaluar(self) -> bool:
-        return self.rol in ("administrador", "evaluador")
+        """Solo el evaluador marca ítems, adjunta evidencias y registra datos de calidad.
+
+        El administrador define el contenido contra el que se evalúa, por eso no
+        evalúa (separación de funciones); el consultor solo consulta.
+        """
+        return self.rol == "evaluador"
+
+    @property
+    def ve_softquality(self) -> bool:
+        """M8: el evaluador lo gestiona y el consultor ve el estado de calidad."""
+        return self.rol in ("evaluador", "consultor")
 
 
 class Organizacion(db.Model):

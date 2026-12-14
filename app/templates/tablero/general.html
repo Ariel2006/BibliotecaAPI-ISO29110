@@ -25,7 +25,7 @@
   </table></div>
 </section>
 {% else %}
-<section class="tarjeta"><p>No hay organizaciones registradas. <a href="{{ url_for('evaluacion.organizaciones') }}">Registre una</a>.</p></section>
+<section class="tarjeta"><p>No hay organizaciones registradas.{% if current_user.puede_evaluar %} <a href="{{ url_for('evaluacion.organizaciones') }}">Registre una</a>.{% else %} Las registra el evaluador.{% endif %}</p></section>
 {% endif %}
 <script type="application/json" id="datos-general">{{ datos_grafico|tojson }}</script>
 {% endblock %}

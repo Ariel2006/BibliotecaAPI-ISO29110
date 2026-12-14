@@ -15,10 +15,115 @@ from app.extensiones import db
 
 ROLES = Usuario.ROLES
 DESCRIPCION_ROLES = {
-    "administrador": "Gestiona normas, apartados, ítems y usuarios; puede evaluar.",
-    "evaluador": "Registra organizaciones, completa listas de verificación y genera reportes.",
-    "consultor": "Solo consulta la biblioteca, los tableros y los reportes.",
+    "administrador": "Mantiene el contenido de las normas y las cuentas de usuario; supervisa tableros y "
+                     "reportes. No evalúa.",
+    "evaluador": "Registra organizaciones, aplica las listas de verificación con sus evidencias y gestiona "
+                 "la calidad de los proyectos en SoftQuality.",
+    "consultor": "Solo consulta: biblioteca, tableros, estado de calidad de los proyectos y reportes.",
 }
+
+# Qué hace cada rol, en lenguaje de usuario. Se muestra en el inicio y en «Mi perfil»,
+# y es la misma matriz que documenta el README. Las entradas con "sq" solo aparecen
+# si el módulo M8 SoftQuality está activo.
+PERFILES_ROL = {
+    "administrador": {
+        "nombre": "Administrador",
+        "mision": "Mantiene la plataforma: el contenido de las normas, las listas de verificación y las "
+                  "cuentas de usuario. Supervisa el avance, pero no evalúa.",
+        "puede": [
+            {"texto": "Registrar, editar, importar y exportar familias, normas, apartados e ítems de verificación."},
+            {"texto": "Crear usuarios, asignarles un rol, cambiar su contraseña y desactivarlos."},
+            {"texto": "Eliminar organizaciones que ya no se usan, con su historial."},
+            {"texto": "Eliminar proyectos de SoftQuality que ya no se usan.", "sq": True},
+            {"texto": "Supervisar el cumplimiento en el tablero y descargar todos los reportes."},
+        ],
+        "no_puede": [
+            {"texto": "Marcar ítems, adjuntar evidencias ni cerrar evaluaciones: eso le corresponde al evaluador."},
+            {"texto": "Registrar requisitos, pruebas o defectos en SoftQuality.", "sq": True},
+        ],
+        "accesos": [
+            {"titulo": "Contenido de las normas", "texto": "Familias, normas, apartados e ítems.",
+             "endpoint": "admin.panel"},
+            {"titulo": "Usuarios y roles", "texto": "Crear cuentas, asignar rol y desactivar accesos.",
+             "endpoint": "admin.usuarios"},
+            {"titulo": "Importar o exportar", "texto": "Cargar una familia nueva desde YAML o JSON.",
+             "endpoint": "admin.importar"},
+            {"titulo": "Supervisar el tablero", "texto": "Cumplimiento de todas las organizaciones.",
+             "endpoint": "tablero.general"},
+            {"titulo": "Reportes", "texto": "PDF y hoja de cálculo de cada organización.",
+             "endpoint": "reportes.indice"},
+        ],
+    },
+    "evaluador": {
+        "nombre": "Evaluador",
+        "mision": "Aplica la norma en las organizaciones: registra cada organización, marca los ítems de la "
+                  "lista de verificación con su evidencia y da seguimiento a la calidad de sus proyectos.",
+        "puede": [
+            {"texto": "Registrar y editar las organizaciones o proyectos que evalúa."},
+            {"texto": "Aplicar la lista de verificación: marcar cada ítem, anotar responsable y observación, "
+                      "y adjuntar evidencias."},
+            {"texto": "Cerrar una evaluación y abrir una nueva para medir el avance en el tiempo."},
+            {"texto": "Gestionar en SoftQuality proyectos, requisitos, tareas, pruebas, defectos y evidencias.",
+             "sq": True},
+            {"texto": "Ver el tablero y descargar los reportes."},
+        ],
+        "no_puede": [
+            {"texto": "Modificar el contenido de las normas ni de las listas de verificación."},
+            {"texto": "Administrar usuarios ni eliminar organizaciones o proyectos."},
+        ],
+        "accesos": [
+            {"titulo": "Organizaciones", "texto": "Registrar la organización y dejarla activa.",
+             "endpoint": "evaluacion.organizaciones"},
+            {"titulo": "Evaluar una norma", "texto": "Abrir la ficha y pulsar «Evaluar esta norma».",
+             "endpoint": "biblioteca.indice"},
+            {"titulo": "Tablero", "texto": "Porcentaje, estado, brechas e historial.",
+             "endpoint": "tablero.indice"},
+            {"titulo": "SoftQuality", "texto": "Requisitos, pruebas, defectos y evidencias.",
+             "endpoint": "softquality.indice", "sq": True},
+            {"titulo": "Reportes", "texto": "Exportar el estado en PDF u hoja de cálculo.",
+             "endpoint": "reportes.indice"},
+        ],
+    },
+    "consultor": {
+        "nombre": "Consultor",
+        "mision": "Consulta la información sin modificarla: conoce las normas, revisa cuánto cumple cada "
+                  "organización y descarga los reportes.",
+        "puede": [
+            {"texto": "Consultar la biblioteca, las fichas y el mapa de la familia ISO/IEC 29110."},
+            {"texto": "Ver el tablero de cumplimiento de cada organización y su historial."},
+            {"texto": "Ver el estado de calidad y la trazabilidad de los proyectos.", "sq": True},
+            {"texto": "Descargar los reportes en PDF y hoja de cálculo."},
+        ],
+        "no_puede": [
+            {"texto": "Registrar, modificar ni eliminar información."},
+            {"texto": "Abrir las listas de verificación para marcarlas (las ve completas en el PDF del reporte)."},
+        ],
+        "accesos": [
+            {"titulo": "Biblioteca", "texto": "Las 14 partes de la familia, con su ficha.",
+             "endpoint": "biblioteca.indice"},
+            {"titulo": "Mapa de la familia", "texto": "Llegar a cualquier ficha con un clic.",
+             "endpoint": "biblioteca.mapa"},
+            {"titulo": "Tablero", "texto": "Cumplimiento de cada organización.",
+             "endpoint": "tablero.general"},
+            {"titulo": "Calidad de proyectos", "texto": "Estado de calidad y trazabilidad.",
+             "endpoint": "softquality.indice", "sq": True},
+            {"titulo": "Reportes", "texto": "Descargar PDF y hoja de cálculo.",
+             "endpoint": "reportes.indice"},
+        ],
+    },
+}
+
+
+def perfil_rol(rol: str, softquality: bool = True) -> dict:
+    """Perfil del rol con las entradas de SoftQuality filtradas según el interruptor del módulo."""
+    base = PERFILES_ROL.get(rol, PERFILES_ROL["consultor"])
+    def filtrar(lista):
+        return [e for e in lista if softquality or not e.get("sq")]
+    return {"rol": rol, "nombre": base["nombre"], "mision": base["mision"],
+            "puede": filtrar(base["puede"]), "no_puede": filtrar(base["no_puede"]),
+            "accesos": filtrar(base["accesos"])}
+
+
 _PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -41,7 +146,9 @@ def requiere_rol(*roles):
 
 
 requiere_admin = requiere_rol("administrador")
-requiere_evaluador = requiere_rol("administrador", "evaluador")
+requiere_evaluador = requiere_rol("evaluador")
+# M8: el evaluador gestiona y el consultor consulta el estado de calidad.
+requiere_calidad = requiere_rol("evaluador", "consultor")
 
 
 # --- Contraseñas y usuarios ---------------------------------------------------

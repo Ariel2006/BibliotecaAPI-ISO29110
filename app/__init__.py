@@ -89,8 +89,11 @@ def _registrar_contexto(app):
 def _registrar_errores(app):
     @app.errorhandler(403)
     def prohibido(_e):
+        rol = current_user.rol if current_user.is_authenticated else ""
         return render_template("errores/error.html", codigo=403,
-                               mensaje="Su rol no tiene permiso para realizar esta acción."), 403
+                               mensaje="Su rol no tiene permiso para realizar esta acción.",
+                               detalle=(f"Ingresó como {rol}. En el inicio verá lo que este rol puede hacer."
+                                        if rol else "")), 403
 
     @app.errorhandler(404)
     def no_encontrado(_e):

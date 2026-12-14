@@ -62,7 +62,7 @@
     <tbody>
     {% for a in t.por_actividad %}
       <tr><td><strong>{{ a.codigo }}</strong> · {{ a.nombre }}</td><td><small>{{ a.proceso }}</small></td><td class="num">{{ a.total }}</td><td class="num">{{ a.completadas }}</td>
-        <td>{% if a.total %}<a href="{{ url_for('softquality.tareas', proyecto_id=proyecto.id, actividad=a.codigo) }}">Ver tareas</a>{% else %}<small class="tenue">Sin tareas</small>{% endif %}</td></tr>
+        <td>{% if a.total and current_user.puede_evaluar %}<a href="{{ url_for('softquality.tareas', proyecto_id=proyecto.id, actividad=a.codigo) }}">Ver tareas</a>{% elif not a.total %}<small class="tenue">Sin tareas</small>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>

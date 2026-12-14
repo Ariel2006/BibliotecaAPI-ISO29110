@@ -29,10 +29,6 @@
             <button class="btn btn--chico" type="submit" title="Activar y elegir una norma en la biblioteca">Evaluar</button></form>
           <a class="btn btn--sec btn--chico" href="{{ url_for('tablero.organizacion', org_id=f.org.id) }}">Tablero</a>
           {% if current_user.puede_evaluar %}<a class="btn btn--texto btn--chico" href="{{ url_for('evaluacion.editar_organizacion', org_id=f.org.id) }}">Editar</a>{% endif %}
-          {% if current_user.es_admin %}
-          <form class="en-linea" method="post" action="{{ url_for('evaluacion.eliminar_organizacion', org_id=f.org.id) }}" data-confirmar="¿Eliminar «{{ f.org.nombre }}» y todo su historial de evaluaciones?">{{ csrf() }}
-            <button class="btn btn--texto btn--chico" type="submit">Eliminar</button></form>
-          {% endif %}
         </div>
       </td>
     </tr>

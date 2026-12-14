@@ -208,11 +208,16 @@ PAGINAS = ["/softquality/", "/softquality/proyectos/{p}", "/softquality/proyecto
            "/softquality/proyectos/{p}/evidencias", "/softquality/proyectos/{p}/trazabilidad"]
 
 
+CONSULTA = {"/softquality/", "/softquality/proyectos/{p}", "/softquality/proyectos/{p}/trazabilidad"}
+
+
 def test_consultor_ve_pero_no_modifica(demo_sq, consultor):
+    """El consultor ve el estado de calidad y la trazabilidad; el detalle operativo es del evaluador."""
     for url in PAGINAS:
-        assert consultor.get(url.format(p=demo_sq.id)).status_code == 200, url
-    html = consultor.get(f"/softquality/proyectos/{demo_sq.id}/requisitos").get_data(as_text=True)
-    assert "Nuevo requisito" not in html
+        esperado = 200 if url in CONSULTA else 403
+        assert consultor.get(url.format(p=demo_sq.id)).status_code == esperado, url
+    html = consultor.get(f"/softquality/proyectos/{demo_sq.id}").get_data(as_text=True)
+    assert "Trazabilidad" in html and "/requisitos" not in html and "Editar proyecto" not in html
     assert consultor.get(f"/softquality/proyectos/{demo_sq.id}/requisitos/nuevo").status_code == 403
     assert consultor.post(f"/softquality/proyectos/{demo_sq.id}/requisitos/nuevo",
                           data={"titulo": "Intruso"}).status_code == 403

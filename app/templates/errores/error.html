@@ -4,6 +4,7 @@
 <section class="tarjeta" style="max-width:640px;margin:2rem auto;text-align:center">
   <p class="kpi__valor" style="font-size:3rem;color:var(--marca-800)">{{ codigo }}</p>
   <h1>{{ mensaje }}</h1>
+  {% if detalle %}<p class="tenue">{{ detalle }}</p>{% endif %}
   <p><a class="btn" href="{{ url_for('principal.inicio') }}">Volver al inicio</a></p>
 </section>
 {% endblock %}

@@ -9,8 +9,8 @@
     <p>Evaluación vigente #{{ evaluacion.id }} del {{ evaluacion.fecha|fecha }} ({{ 'abierta' if evaluacion.abierta else 'cerrada' }}){% if evaluacion.evaluador %} · {{ evaluacion.evaluador.nombre }}{% endif %}</p>
   </div>
   <div class="acciones">
-    <a class="btn" href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id) }}">{{ 'Ir a la lista de verificación' }}</a>
-    <a class="btn btn--sec" href="{{ url_for('reportes.evaluacion', eval_id=evaluacion.id) }}">PDF de la lista</a>
+    {% if current_user.puede_evaluar %}<a class="btn" href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id) }}">Ir a la lista de verificación</a>{% endif %}
+    <a class="btn {{ 'btn--sec' if current_user.puede_evaluar }}" href="{{ url_for('reportes.evaluacion', eval_id=evaluacion.id) }}">PDF de la lista completa</a>
     {% if current_user.puede_evaluar and not evaluacion.abierta %}
     <form class="en-linea" method="post" action="{{ url_for('evaluacion.nueva') }}">{{ csrf() }}
       <input type="hidden" name="org_id" value="{{ org.id }}"><input type="hidden" name="norma_id" value="{{ norma.id }}"><input type="hidden" name="copiar" value="1">
@@ -63,7 +63,7 @@
   <div class="tabla-env"><table>
     <thead><tr><th>Ítem</th><th>Requisito</th><th>Valor</th><th>Observación</th><th>Acción de mejora</th><th>Responsable</th></tr></thead>
     <tbody>{% for b in resumen.brechas %}
-      <tr><td><a href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id) }}#item-{{ b.item.id }}"><strong>{{ b.item.codigo }}</strong></a></td>
+      <tr><td>{% if current_user.puede_evaluar %}<a href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id) }}#item-{{ b.item.id }}"><strong>{{ b.item.codigo }}</strong></a>{% else %}<strong>{{ b.item.codigo }}</strong>{% endif %}</td>
         <td>{{ b.item.enunciado }}</td><td>{{ b.respuesta.valor|etiqueta_valor }}</td><td>{{ b.respuesta.observacion or '—' }}</td>
         <td>{{ b.respuesta.accion_mejora or '—' }}</td><td>{{ b.respuesta.responsable or '—' }}</td></tr>
     {% endfor %}</tbody>
@@ -80,7 +80,7 @@
         <td>{{ 'abierta' if e.abierta else (e.fecha_cierre|fecha) }}</td>
         <td>{{ e.evaluador.nombre if e.evaluador else '—' }}</td>
         <td>{{ h.porcentaje|pct }}</td><td>{{ estado(h.estado) }}</td>
-        <td><a href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id, evaluacion=e.id) }}">Ver</a> · <a href="{{ url_for('reportes.evaluacion', eval_id=e.id) }}">PDF</a></td></tr>
+        <td>{% if current_user.puede_evaluar %}<a href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org.id, evaluacion=e.id) }}">Ver</a> · {% endif %}<a href="{{ url_for('reportes.evaluacion', eval_id=e.id) }}">PDF</a></td></tr>
     {% endfor %}</tbody>
   </table></div>
 </section>

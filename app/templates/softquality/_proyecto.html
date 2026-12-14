@@ -21,7 +21,8 @@
               ('defectos', 'Defectos (' ~ proyecto.defectos|length ~ ')', url_for('softquality.defectos', proyecto_id=proyecto.id)),
               ('evidencias', 'Evidencias (' ~ proyecto.evidencias|length ~ ')', url_for('softquality.evidencias', proyecto_id=proyecto.id)),
               ('trazabilidad', 'Trazabilidad', url_for('softquality.trazabilidad', proyecto_id=proyecto.id))] %}
-  {% for clave, texto, url in p %}<a href="{{ url }}" {% if pestana == clave %}aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
+  {# El consultor solo ve el tablero de calidad y la trazabilidad; el detalle operativo es del evaluador #}
+  {% for clave, texto, url in p if current_user.puede_evaluar or clave in ('tablero', 'trazabilidad') %}<a href="{{ url }}" {% if pestana == clave %}aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
 </nav>
 {% block sq_contenido %}{% endblock %}
 {% endblock %}

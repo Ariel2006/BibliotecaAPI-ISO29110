@@ -2,7 +2,7 @@
 import re
 from datetime import datetime
 
-from flask import Blueprint, Response, abort, render_template
+from flask import Blueprint, Response, abort, current_app, render_template
 from flask_login import current_user, login_required
 
 from app.datos import repositorios as repo
@@ -38,7 +38,12 @@ def indice():
     for org in repo.organizaciones():
         resumen = ev.resumen_organizacion(org)
         filas.append({"org": org, "resumen": resumen})
-    return render_template("reportes/indice.html", filas=filas)
+    proyectos = []
+    if current_app.config.get("SOFTQUALITY_ACTIVO", True):
+        from app.datos.softquality import Proyecto
+        from app.negocio import softquality as sq
+        proyectos = sq.resumen_proyectos(Proyecto.query.order_by(Proyecto.organizacion_id, Proyecto.codigo).all())
+    return render_template("reportes/indice.html", filas=filas, proyectos=proyectos)
 
 
 @bp.route("/organizacion/<int:org_id>.<formato>")

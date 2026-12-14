@@ -1,7 +1,7 @@
 """M7 Administración: contenido (familias, normas, apartados, ítems) y usuarios."""
 from datetime import datetime
 
-from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from app.datos import repositorios as repo
@@ -19,7 +19,12 @@ bp = Blueprint("admin", __name__, url_prefix="/admin")
 @requiere_admin
 def panel():
     familias = Familia.query.order_by(Familia.orden, Familia.codigo).all()
-    return render_template("admin/panel.html", familias=familias, usuarios=repo.usuarios())
+    proyectos = []
+    if current_app.config.get("SOFTQUALITY_ACTIVO", True):
+        from app.datos.softquality import Proyecto
+        proyectos = Proyecto.query.order_by(Proyecto.organizacion_id, Proyecto.codigo).all()
+    return render_template("admin/panel.html", familias=familias, usuarios=repo.usuarios(),
+                           organizaciones=repo.organizaciones(), proyectos=proyectos)
 
 
 # --- Familias e importación -----------------------------------------------------------

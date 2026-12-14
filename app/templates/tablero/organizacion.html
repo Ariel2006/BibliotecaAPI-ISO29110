@@ -11,7 +11,7 @@
   <div class="acciones">
     <a class="btn btn--sec" href="{{ url_for('reportes.organizacion', org_id=org.id, formato='pdf') }}">Exportar PDF</a>
     <a class="btn btn--sec" href="{{ url_for('reportes.organizacion', org_id=org.id, formato='xlsx') }}">Exportar hoja de cálculo</a>
-    <a class="btn" href="{{ url_for('biblioteca.indice') }}">Evaluar otra norma</a>
+    {% if current_user.puede_evaluar %}<a class="btn" href="{{ url_for('biblioteca.indice') }}">Evaluar otra norma</a>{% endif %}
   </div>
 </div>
 
@@ -51,7 +51,7 @@
         <td class="num">{{ r.conteo.C }}</td><td class="num">{{ r.conteo.P }}</td><td class="num">{{ r.conteo.NC }}</td><td class="num">{{ r.conteo.NA }}</td><td class="num">{{ r.conteo.sin_evaluar }}</td>
         <td>#{{ f.evaluacion.id }} · {{ f.evaluacion.fecha|fecha }}<br><small class="tenue">{{ 'abierta' if f.evaluacion.abierta else 'cerrada' }}</small></td>
         <td class="num">{{ f.n_evaluaciones }}</td>
-        <td><a class="btn btn--sec btn--chico" href="{{ url_for('evaluacion.evaluar', norma_id=f.norma.id, org=org.id) }}">{{ 'Continuar' if current_user.puede_evaluar else 'Ver' }}</a></td>
+        <td>{% if current_user.puede_evaluar %}<a class="btn btn--sec btn--chico" href="{{ url_for('evaluacion.evaluar', norma_id=f.norma.id, org=org.id) }}">Continuar</a>{% else %}<a class="btn btn--sec btn--chico" href="{{ url_for('tablero.norma', org_id=org.id, norma_id=f.norma.id) }}">Ver detalle</a>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -67,7 +67,7 @@
     <tbody>
     {% for f in resumen.filas %}{% for b in f.resultado.brechas %}{% set hay.v = true %}
       <tr><td>{{ f.norma.codigo }}</td>
-        <td><a href="{{ url_for('evaluacion.evaluar', norma_id=f.norma.id, org=org.id) }}#item-{{ b.item.id }}"><strong>{{ b.item.codigo }}</strong></a></td>
+        <td>{% if current_user.puede_evaluar %}<a href="{{ url_for('evaluacion.evaluar', norma_id=f.norma.id, org=org.id) }}#item-{{ b.item.id }}"><strong>{{ b.item.codigo }}</strong></a>{% else %}<strong>{{ b.item.codigo }}</strong>{% endif %}</td>
         <td>{{ b.item.enunciado }}</td>
         <td>{{ estado('En inicio') if b.respuesta.valor == 'NC' else estado('En progreso') }}<br><small>{{ b.respuesta.valor|etiqueta_valor }}</small></td>
         <td>{{ b.respuesta.accion_mejora or '—' }}</td><td>{{ b.respuesta.responsable or '—' }}</td></tr>
@@ -77,7 +77,7 @@
   </table></div>
 </section>
 {% else %}
-<section class="tarjeta"><p>Esta organización todavía no tiene evaluaciones. Abra la ficha de una norma en la <a href="{{ url_for('biblioteca.indice') }}">biblioteca</a> y pulse «Evaluar esta norma».</p></section>
+<section class="tarjeta"><p>Esta organización todavía no tiene evaluaciones.{% if current_user.puede_evaluar %} Abra la ficha de una norma en la <a href="{{ url_for('biblioteca.indice') }}">biblioteca</a> y pulse «Evaluar esta norma».{% else %} Aparecerán aquí cuando el evaluador registre la primera.{% endif %}</p></section>
 {% endif %}
 
 {% if pendientes %}

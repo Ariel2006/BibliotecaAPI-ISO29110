@@ -28,7 +28,7 @@ bp = Blueprint("evaluacion", __name__)
 # --- Organizaciones -------------------------------------------------------------
 
 @bp.route("/organizaciones", methods=["GET", "POST"])
-@login_required
+@requiere_evaluador
 def organizaciones():
     if request.method == "POST":
         if not current_user.puede_evaluar:
@@ -72,7 +72,7 @@ def eliminar_organizacion(org_id):
     if session.get("org_id") == org_id:
         session.pop("org_id", None)
     flash(f"Organización «{nombre}» eliminada con su historial.", "ok")
-    return redirect(url_for("evaluacion.organizaciones"))
+    return redirect(url_for("admin.panel") + "#organizaciones")
 
 
 @bp.route("/organizaciones/<int:org_id>/activar", methods=["POST"])
@@ -90,12 +90,13 @@ def activar_organizacion(org_id):
 # --- Evaluaciones ---------------------------------------------------------------
 
 @bp.route("/evaluar/<int:norma_id>")
-@login_required
+@requiere_evaluador
 def evaluar(norma_id):
     """Abre la lista de verificación de una norma para la organización indicada.
 
-    Desde la ficha basta un clic para llegar aquí (RNF-01). Los consultores
-    ven la lista en modo solo lectura.
+    Desde la ficha basta un clic para llegar aquí (RNF-01). Solo el evaluador
+    la abre; el administrador y el consultor ven el resultado en el tablero y
+    la lista completa en el PDF del reporte.
     """
     norma = repo.norma_por_id(norma_id) or abort(404)
     org_id = request.args.get("org", type=int) or session.get("org_id")
@@ -214,7 +215,7 @@ def agregar_evidencia(eval_id, item_id):
 
 
 @bp.route("/evidencias/<int:evidencia_id>")
-@login_required
+@requiere_evaluador
 def descargar_evidencia(evidencia_id):
     evidencia = db.session.get(Evidencia, evidencia_id) or abort(404)
     if evidencia.tipo == "enlace":

@@ -14,17 +14,23 @@
       {% if norma.titulo_oficial %}<p class="tenue"><em lang="en">{{ norma.titulo_oficial }}</em></p>{% endif %}
 
       <div class="acciones" style="margin-top:.75rem">
-        {% if norma.total_items %}
+        {% if norma.total_items and current_user.puede_evaluar %}
           {% if org_activa %}
             <a class="btn" href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=org_activa.id) }}">
-              {% if current_user.puede_evaluar %}Evaluar esta norma{% else %}Ver evaluación{% endif %} · {{ org_activa.nombre|truncate(30, True, '…') }}</a>
+              Evaluar esta norma · {{ org_activa.nombre|nombre_corto|truncate(30, True, '…') }}</a>
           {% elif organizaciones %}
-            <span class="tenue">{% if current_user.puede_evaluar %}Evaluar en:{% else %}Ver evaluación de:{% endif %}</span>
+            <span class="tenue">Evaluar en:</span>
             {% for o in organizaciones %}
               <a class="btn btn--sec btn--chico" href="{{ url_for('evaluacion.evaluar', norma_id=norma.id, org=o.id) }}">{{ o.nombre|truncate(28, True, '…') }}</a>
             {% endfor %}
-          {% elif current_user.puede_evaluar %}
+          {% else %}
             <a class="btn btn--sec" href="{{ url_for('evaluacion.organizaciones') }}">Registrar una organización para evaluar</a>
+          {% endif %}
+        {% elif norma.total_items %}
+          {% if org_activa %}
+            <a class="btn" href="{{ url_for('tablero.norma', org_id=org_activa.id, norma_id=norma.id) }}">Ver cumplimiento · {{ org_activa.nombre|nombre_corto|truncate(30, True, '…') }}</a>
+          {% else %}
+            <a class="btn btn--sec" href="{{ url_for('tablero.general') }}">Ver cumplimiento en el tablero</a>
           {% endif %}
         {% endif %}
         {% if current_user.es_admin %}<a class="btn btn--texto" href="{{ url_for('admin.norma_form', norma_id=norma.id) }}">Editar contenido</a>{% endif %}

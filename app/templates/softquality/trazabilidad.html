@@ -17,7 +17,7 @@
         <td><strong>{{ r.codigo }}</strong> · {{ r.titulo }}</td>
         <td>{{ pastilla(r.estado, 'requisito') }}</td>
         <td>{% for t in f.tareas %}<span class="chip-sq chip-sq--{{ t.estado|sq('tarea') }}" title="{{ t.titulo }} · {{ t.estado }}">{{ t.codigo }}</span>{% else %}<small class="tenue">—</small>{% endfor %}</td>
-        <td>{% for c in f.casos %}<a class="chip-sq chip-sq--{{ c.ultimo_resultado|sq('resultado') }}" href="{{ url_for('softquality.caso', caso_id=c.id) }}" title="{{ c.titulo }} · {{ c.ultimo_resultado }}">{{ c.codigo }} <span class="sr-only">{{ c.ultimo_resultado }}</span></a>{% else %}{% if r.estado == 'Rechazado' %}<small class="tenue">—</small>{% else %}<span class="texto--en-inicio"><small>Sin casos</small></span>{% endif %}{% endfor %}</td>
+        <td>{% for c in f.casos %}{% if current_user.puede_evaluar %}<a class="chip-sq chip-sq--{{ c.ultimo_resultado|sq('resultado') }}" href="{{ url_for('softquality.caso', caso_id=c.id) }}" title="{{ c.titulo }} · {{ c.ultimo_resultado }}">{{ c.codigo }} <span class="sr-only">{{ c.ultimo_resultado }}</span></a>{% else %}<span class="chip-sq chip-sq--{{ c.ultimo_resultado|sq('resultado') }}" title="{{ c.titulo }} · {{ c.ultimo_resultado }}">{{ c.codigo }} <span class="sr-only">{{ c.ultimo_resultado }}</span></span>{% endif %}{% else %}{% if r.estado == 'Rechazado' %}<small class="tenue">—</small>{% else %}<span class="texto--en-inicio"><small>Sin casos</small></span>{% endif %}{% endfor %}</td>
         <td>{% for d in f.defectos_abiertos %}<span class="chip-sq chip-sq--{{ d.severidad|sq('severidad') }}" title="{{ d.titulo }} · {{ d.severidad }}">{{ d.codigo }}</span>{% else %}<small class="tenue">—</small>{% endfor %}</td>
         <td><span class="estado estado--{{ clase_verificacion[f.verificacion] }}">{{ f.verificacion }}</span>{% if f.inconsistente %}<br><small class="texto--en-inicio">El requisito figura como verificado</small>{% endif %}</td>
       </tr>
@@ -28,7 +28,7 @@
   {% else %}<p>Registre requisitos para construir la matriz.</p>{% endif %}
   {% if matriz.casos_sin_requisito %}
   <h3>Casos de prueba sin requisito</h3>
-  <p>{% for c in matriz.casos_sin_requisito %}<a class="chip-sq" href="{{ url_for('softquality.caso', caso_id=c.id) }}">{{ c.codigo }}</a>{% endfor %}</p>
+  <p>{% for c in matriz.casos_sin_requisito %}{% if current_user.puede_evaluar %}<a class="chip-sq" href="{{ url_for('softquality.caso', caso_id=c.id) }}">{{ c.codigo }}</a>{% else %}<span class="chip-sq">{{ c.codigo }}</span>{% endif %}{% endfor %}</p>
   {% endif %}
 </section>
 {% endblock %}

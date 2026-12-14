@@ -78,4 +78,6 @@ def perfil():
                 return redirect(url_for("auth.perfil"))
             except seguridad.ErrorUsuario as error:
                 flash(str(error), "error")
-    return render_template("auth/perfil.html", descripcion_roles=seguridad.DESCRIPCION_ROLES)
+    return render_template("auth/perfil.html", descripcion_roles=seguridad.DESCRIPCION_ROLES,
+                           perfil=seguridad.perfil_rol(current_user.rol,
+                                                       current_app.config.get("SOFTQUALITY_ACTIVO", True)))

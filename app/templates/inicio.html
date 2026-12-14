@@ -1,59 +1,159 @@
 {% extends "base.html" %}
 {% from "_macros.html" import estado %}
+{% from "softquality/_macros_sq.html" import pastilla, pct with context %}
 {% block titulo %}Inicio{% endblock %}
 {% block contenido %}
 <div class="titulo-pagina">
   <div>
-    <h1>Hola, {{ current_user.nombre.split(' ')[0] }}</h1>
-    <p>Consulte la familia ISO/IEC 29110, evalúe su aplicación y siga el avance de cada organización.</p>
+    <p class="miga">Inicio · <span class="rol-etiqueta rol-etiqueta--{{ perfil.rol }}">Rol: {{ perfil.nombre }}</span></p>
+    <h1>Hola, {{ current_user.nombre|nombre_principal }}</h1>
+    <p>{{ perfil.mision }}</p>
   </div>
   <div class="acciones">
-    <a class="btn btn--sec" href="{{ url_for('biblioteca.indice') }}">Abrir la biblioteca</a>
-    <a class="btn" href="{{ url_for('evaluacion.organizaciones') }}">Evaluar una organización</a>
+    {% if current_user.es_admin %}
+      <a class="btn btn--sec" href="{{ url_for('admin.usuarios') }}">Usuarios y roles</a>
+      <a class="btn" href="{{ url_for('admin.panel') }}">Administrar el contenido</a>
+    {% elif current_user.puede_evaluar %}
+      <a class="btn btn--sec" href="{{ url_for('evaluacion.organizaciones') }}">Registrar una organización</a>
+      <a class="btn" href="{{ url_for('biblioteca.indice') }}">Evaluar una norma</a>
+    {% else %}
+      <a class="btn btn--sec" href="{{ url_for('reportes.indice') }}">Descargar reportes</a>
+      <a class="btn" href="{{ url_for('tablero.general') }}">Ver el tablero</a>
+    {% endif %}
   </div>
 </div>
 
+<div class="inicio">
 <div class="kpis">
-  <div class="kpi"><div class="kpi__valor">{{ estadisticas.normas }}</div><div class="kpi__etiqueta">Partes cargadas</div></div>
-  <div class="kpi"><div class="kpi__valor">{{ estadisticas.items_verificacion }}</div><div class="kpi__etiqueta">Ítems de verificación</div></div>
-  <div class="kpi"><div class="kpi__valor">{{ estadisticas.organizaciones }}</div><div class="kpi__etiqueta">Organizaciones</div></div>
-  <div class="kpi"><div class="kpi__valor">{{ estadisticas.evaluaciones }}</div><div class="kpi__etiqueta">Evaluaciones registradas</div></div>
+  {% for valor, etiqueta in kpis %}
+  <div class="kpi"><div class="kpi__valor">{{ valor }}</div><div class="kpi__etiqueta">{{ etiqueta }}</div></div>
+  {% endfor %}
 </div>
 
+<div class="rejilla rejilla--rol">
+  <section class="tarjeta">
+    <h2>Lo que puede hacer</h2>
+    <div class="accesos">
+      {% for a in perfil.accesos %}
+      <a class="acceso" href="{{ url_for(a.endpoint) }}">
+        <span class="acceso__titulo">{{ a.titulo }}</span>
+        <span class="acceso__texto">{{ a.texto }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="tarjeta tarjeta--rol">
+    <h2>Su rol: {{ perfil.nombre }}</h2>
+    <ul class="permisos permisos--si" aria-label="Puede">
+      {% for p in perfil.puede %}<li>{{ p.texto }}</li>{% endfor %}
+    </ul>
+    <ul class="permisos permisos--no" aria-label="No puede">
+      {% for p in perfil.no_puede %}<li>{{ p.texto }}</li>{% endfor %}
+    </ul>
+    {% if current_user.es_admin %}<p class="tenue">Para registrar una evaluación, ingrese con una cuenta de rol evaluador. Puede crearla en <a href="{{ url_for('admin.usuarios') }}">Usuarios</a>.</p>{% endif %}
+  </section>
+</div>
+
+{# ---------- Administrador: usuarios, contenido y supervisión ---------- #}
+{% if current_user.es_admin %}
 <div class="rejilla rejilla--2">
   <section class="tarjeta">
-    <h2>Cómo usar el sistema</h2>
-    <ol>
-      <li><strong>Conozca la familia</strong> en la <a href="{{ url_for('biblioteca.indice') }}">biblioteca</a> o el <a href="{{ url_for('biblioteca.mapa') }}">mapa</a>: cada parte tiene su ficha y el botón para consultar el documento oficial.</li>
-      <li><strong>Registre la organización</strong> o proyecto en <a href="{{ url_for('evaluacion.organizaciones') }}">Verificación</a> y déjela como activa.</li>
-      <li><strong>Desde la ficha de una norma</strong> pulse «Evaluar esta norma» y marque cada ítem como Cumple, Cumple parcialmente, No cumple o No aplica.</li>
-      <li><strong>Revise el tablero</strong> y exporte el <a href="{{ url_for('reportes.indice') }}">reporte</a> en PDF u hoja de cálculo.</li>
-      {% if config.SOFTQUALITY_ACTIVO %}
-      <li><strong>Gestione la calidad de sus proyectos</strong> en <a href="{{ url_for('softquality.indice') }}">SoftQuality</a>: requisitos, tareas, pruebas, defectos y evidencias que alimentan la lista del Perfil Básico.</li>
-      {% endif %}
-    </ol>
+    <h2>Usuarios por rol</h2>
+    <div class="tabla-env"><table>
+      <thead><tr><th>Rol</th><th>Qué hace</th><th class="num">Activos</th></tr></thead>
+      <tbody>{% for r in por_rol %}
+        <tr><td><span class="rol rol--{{ r.rol }} rol--claro">{{ r.nombre }}</span></td><td><small>{{ r.descripcion }}</small></td>
+          <td class="num">{{ r.activos }}{% if r.inactivos %} <small class="tenue">(+{{ r.inactivos }} inactivos)</small>{% endif %}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    <p><a class="btn btn--sec btn--chico" href="{{ url_for('admin.usuarios') }}">Gestionar usuarios</a></p>
   </section>
   <section class="tarjeta">
-    <h2>Evaluaciones recientes</h2>
-    {% if recientes %}
+    <h2>Contenido cargado</h2>
     <div class="tabla-env"><table>
-      <thead><tr><th>Organización</th><th>Norma</th><th class="num">%</th><th>Estado</th></tr></thead>
-      <tbody>
-      {% for e in recientes %}
-        <tr>
-          <td><a href="{{ url_for('tablero.organizacion', org_id=e.organizacion_id) }}">{{ e.organizacion.nombre|truncate(38, True, '…') }}</a></td>
-          <td><a href="{{ url_for('tablero.norma', org_id=e.organizacion_id, norma_id=e.norma_id) }}">{{ e.norma.codigo }}</a></td>
-          <td class="num">{{ e.porcentaje|pct }}</td>
-          <td>{{ estado(e.estado) }}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
+      <thead><tr><th>Familia</th><th class="num">Normas</th><th class="num">Ítems</th><th></th></tr></thead>
+      <tbody>{% for f in familias %}
+        <tr><td><strong>{{ f.codigo }}</strong><br><small class="tenue">{{ f.nombre }}</small></td><td class="num">{{ f.normas|length }}</td>
+          <td class="num">{{ f.normas|sum(attribute='total_items') }}</td>
+          <td><a class="btn btn--sec btn--chico" href="{{ url_for('admin.normas', familia_id=f.id) }}">Editar normas</a></td></tr>
+      {% else %}<tr><td colspan="4" class="tenue">No hay familias cargadas. <a href="{{ url_for('admin.importar') }}">Importe una</a>.</td></tr>{% endfor %}</tbody>
     </table></div>
-    {% else %}<p class="tenue">Todavía no hay evaluaciones.</p>{% endif %}
+  </section>
+</div>
+<section class="tarjeta">
+  <h2>Supervisión: últimas evaluaciones</h2>
+  {% if recientes %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Organización</th><th>Norma</th><th>Evaluador</th><th class="num">%</th><th>Estado</th></tr></thead>
+    <tbody>{% for f in recientes %}{% set e = f.evaluacion %}
+      <tr><td><a href="{{ url_for('tablero.organizacion', org_id=e.organizacion_id) }}" title="{{ e.organizacion.nombre }}">{{ e.organizacion.nombre|nombre_corto }}</a></td>
+        <td class="sin-corte"><a href="{{ url_for('tablero.norma', org_id=e.organizacion_id, norma_id=e.norma_id) }}">{{ e.norma.codigo }}</a></td>
+        <td>{{ e.evaluador.nombre|nombre_principal if e.evaluador else '—' }}</td>
+        <td class="num">{{ f.resultado.porcentaje_texto }}</td><td>{{ estado(f.resultado.estado) }} <small class="tenue">{{ 'abierta' if e.abierta else 'cerrada' }}</small></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="tenue">Todavía no hay evaluaciones.</p>{% endif %}
+</section>
+
+{# ---------- Evaluador: su trabajo pendiente ---------- #}
+{% elif current_user.puede_evaluar %}
+<div class="rejilla rejilla--2">
+  <section class="tarjeta">
+    <h2>Evaluaciones en curso</h2>
+    {% if en_curso %}
+    <div class="tabla-env"><table>
+      <thead><tr><th>Organización</th><th>Norma</th><th class="num">Avance</th><th>Estado</th><th></th></tr></thead>
+      <tbody>{% for f in en_curso %}{% set e = f.evaluacion %}
+        <tr><td title="{{ e.organizacion.nombre }}">{{ e.organizacion.nombre|nombre_corto }}</td><td class="sin-corte">{{ e.norma.codigo }}</td>
+          <td class="num">{{ f.resultado.porcentaje_texto }}</td><td>{{ estado(f.resultado.estado) }}</td>
+          <td><a class="btn btn--chico" href="{{ url_for('evaluacion.evaluar', norma_id=e.norma_id, org=e.organizacion_id) }}">Continuar</a></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="tenue">No tiene evaluaciones abiertas. Abra la ficha de una norma y pulse «Evaluar esta norma».</p>{% endif %}
+  </section>
+  <section class="tarjeta">
+    <h2>Cómo evaluar</h2>
+    <ol>
+      <li><strong>Registre la organización</strong> en <a href="{{ url_for('evaluacion.organizaciones') }}">Verificación</a> y déjela como activa.</li>
+      <li><strong>Abra la ficha de la norma</strong> en la <a href="{{ url_for('biblioteca.indice') }}">biblioteca</a> y pulse «Evaluar esta norma».</li>
+      <li><strong>Marque cada ítem</strong> como Cumple, Cumple parcialmente, No cumple o No aplica, y adjunte la evidencia.</li>
+      <li><strong>Revise el <a href="{{ url_for('tablero.indice') }}">tablero</a></strong>, cierre la evaluación y exporte el <a href="{{ url_for('reportes.indice') }}">reporte</a>.</li>
+    </ol>
   </section>
 </div>
 
-{% if familia %}
+{# ---------- Consultor: estado de cada organización ---------- #}
+{% else %}
+<section class="tarjeta">
+  <h2>Estado de las organizaciones</h2>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Organización</th><th class="num">Normas evaluadas</th><th>Cumplimiento</th><th>Estado</th><th></th></tr></thead>
+    <tbody>{% for r in organizaciones %}
+      <tr><td><strong>{{ r.organizacion.nombre|nombre_corto }}</strong>{% if r.organizacion.nombre|aclaracion %}<br><small class="tenue">{{ r.organizacion.nombre|aclaracion }}</small>{% endif %}</td><td class="num">{{ r.filas|length }}</td>
+        <td>{{ r.global.porcentaje_texto }}</td><td>{{ estado(r.global.estado) }}</td>
+        <td><a class="btn btn--sec btn--chico" href="{{ url_for('tablero.organizacion', org_id=r.organizacion.id) }}">Ver tablero</a></td></tr>
+    {% else %}<tr><td colspan="5" class="tenue">Todavía no hay organizaciones evaluadas.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{# ---------- Calidad de proyectos: evaluador (gestiona) y consultor (consulta) ---------- #}
+{% if proyectos %}
+<section class="tarjeta">
+  <h2>Calidad de los proyectos</h2>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Proyecto</th><th>Calidad</th><th class="num">Cobertura</th><th class="num">Defectos abiertos</th><th></th></tr></thead>
+    <tbody>{% for f in proyectos %}{% set p = f.proyecto %}
+      <tr><td><strong>{{ p.codigo }}</strong> · {{ p.nombre }}<br><small class="tenue">{{ p.organizacion.nombre|nombre_corto }}</small></td>
+        <td>{{ pastilla(f.m.estado_calidad, 'calidad') }}</td><td class="num">{{ pct(f.m.pruebas.cobertura_pct) }}</td>
+        <td class="num">{{ f.m.defectos.abiertos }}</td>
+        <td><a class="btn btn--sec btn--chico" href="{{ url_for('softquality.proyecto', proyecto_id=p.id) }}">{{ 'Gestionar' if current_user.puede_evaluar else 'Ver estado' }}</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{% if familia and not current_user.es_admin %}
 <section class="tarjeta">
   <h2>{{ familia.codigo }} · {{ familia.nombre }}</h2>
   <div class="rejilla rejilla--4">
@@ -66,4 +166,5 @@
   </div>
 </section>
 {% endif %}
+</div>
 {% endblock %}

@@ -7,9 +7,14 @@
     <h2>Datos de la cuenta</h2>
     <dl class="datos">
       <dt>Nombre</dt><dd>{{ current_user.nombre }}</dd>
-      <dt>Rol</dt><dd>{{ current_user.rol }} — {{ descripcion_roles[current_user.rol] }}</dd>
+      <dt>Rol</dt><dd><span class="rol rol--{{ current_user.rol }} rol--claro">{{ perfil.nombre }}</span></dd>
       <dt>Último acceso</dt><dd>{{ current_user.ultimo_acceso|fecha_hora }}</dd>
     </dl>
+    <h3>Qué hace su rol</h3>
+    <p>{{ perfil.mision }}</p>
+    <ul class="permisos permisos--si" aria-label="Puede">{% for p in perfil.puede %}<li>{{ p.texto }}</li>{% endfor %}</ul>
+    <ul class="permisos permisos--no" aria-label="No puede">{% for p in perfil.no_puede %}<li>{{ p.texto }}</li>{% endfor %}</ul>
+    <p class="tenue"><small>El rol lo asigna el administrador en Administración › Usuarios.</small></p>
   </section>
   <section class="tarjeta">
     <h2>Cambiar contraseña</h2>

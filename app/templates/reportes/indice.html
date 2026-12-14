@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import estado %}
+{% from "softquality/_macros_sq.html" import pastilla, pct with context %}
 {% block titulo %}Reportes{% endblock %}
 {% block contenido %}
 <div class="titulo-pagina">
@@ -30,4 +31,20 @@
     {% endfor %}{% endfor %}</tbody>
   </table></div>
 </section>
+{% if config.SOFTQUALITY_ACTIVO and proyectos %}
+<section class="tarjeta">
+  <h2>Calidad de los proyectos (M8 SoftQuality)</h2>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Proyecto</th><th>Organización</th><th>Calidad</th><th class="num">Cobertura</th><th class="num">Defectos abiertos</th><th>Descargar</th></tr></thead>
+    <tbody>{% for f in proyectos %}{% set p = f.proyecto %}
+      <tr><td><strong>{{ p.codigo }}</strong> · {{ p.nombre }}</td><td><small>{{ p.organizacion.nombre }}</small></td>
+        <td>{{ pastilla(f.m.estado_calidad, 'calidad') }}</td><td class="num">{{ pct(f.m.pruebas.cobertura_pct) }}</td><td class="num">{{ f.m.defectos.abiertos }}</td>
+        <td><div class="acciones">
+          <a class="btn btn--chico" href="{{ url_for('softquality.informe', proyecto_id=p.id, formato='pdf') }}">PDF</a>
+          <a class="btn btn--sec btn--chico" href="{{ url_for('softquality.informe', proyecto_id=p.id, formato='xlsx') }}">Hoja de cálculo (.xlsx)</a>
+        </div></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
 {% endblock %}
