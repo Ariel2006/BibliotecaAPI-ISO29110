@@ -105,3 +105,13 @@ def test_salir_borra_la_sesion_recordada(app):
 def test_login_no_muestra_credenciales_de_prueba(app):
     html = app.test_client().get("/login").get_data(as_text=True)
     assert "Consultor2026" not in html and "Docente2026" not in html
+
+
+def test_nombre_e_iniciales_del_usuario_en_la_cabecera(app, admin):
+    from app.presentacion.filtros import iniciales, partes_nombre
+    assert partes_nombre("Docente evaluador (Ing. Diego Gamboa)") == ("Ing. Diego Gamboa", "Docente evaluador")
+    assert partes_nombre("Evaluadora de prueba") == ("Evaluadora de prueba", "")
+    assert iniciales("Docente evaluador (Ing. Diego Gamboa)") == "DG"
+    assert iniciales("Evaluadora de prueba") == "EP"
+    html = admin.get("/").get_data(as_text=True)
+    assert 'class="perfil__avatar"' in html and 'class="btn-salir"' in html

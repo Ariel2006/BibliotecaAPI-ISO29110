@@ -64,7 +64,30 @@ def anio(texto):
     return encontrado.group(0) if encontrado else (texto or "—")
 
 
+_TITULOS = {"ing.", "ing", "dr.", "dra.", "lic.", "msc.", "mgtr.", "mgs.", "phd.", "sr.", "sra.", "de", "del", "la", "y"}
+
+
+def partes_nombre(nombre: str) -> tuple[str, str]:
+    """«Docente evaluador (Ing. Diego Gamboa)» → («Ing. Diego Gamboa», «Docente evaluador»)."""
+    nombre = (nombre or "").strip()
+    m = re.match(r"^(.*?)\s*\(([^()]+)\)\s*$", nombre)
+    if m and m.group(1).strip():
+        return m.group(2).strip(), m.group(1).strip()
+    return nombre, ""
+
+
+def iniciales(nombre: str) -> str:
+    """Iniciales para el avatar, sin títulos ni conectores: «Ing. Diego Gamboa» → «DG»."""
+    principal, _ = partes_nombre(nombre)
+    palabras = [p for p in re.split(r"\s+", principal) if p and p.lower() not in _TITULOS]
+    letras = "".join(p[0] for p in palabras if p[0].isalpha())[:2]
+    return (letras or "?").upper()
+
+
 def registrar_filtros(app):
+    app.jinja_env.filters["nombre_principal"] = lambda n: partes_nombre(n)[0]
+    app.jinja_env.filters["nombre_detalle"] = lambda n: partes_nombre(n)[1]
+    app.jinja_env.filters["iniciales"] = iniciales
     app.jinja_env.filters["anio"] = anio
     app.jinja_env.filters["parrafos"] = parrafos
     app.jinja_env.filters["lineas"] = lineas
