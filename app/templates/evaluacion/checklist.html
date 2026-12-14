@@ -28,7 +28,7 @@
   <div class="resumen-vivo">
     <span class="pct texto--{{ resumen.clase_estado }}" id="pct-vivo">{{ resumen.porcentaje_texto }}</span>
     <span id="estado-vivo" class="estado estado--{{ resumen.clase_estado }}">{{ resumen.estado }}</span>
-    <div class="barra" style="flex:1;max-width:260px"><span id="barra-viva" style="width: {{ resumen.porcentaje or 0 }}%; background: var(--verde-700)"></span></div>
+    <div class="barra" style="flex:1;max-width:260px"><span id="barra-viva" style="width: {{ resumen.porcentaje or 0 }}%; background: var(--marca-700)"></span></div>
     <span class="tenue" style="font-size:.88rem">
       C <strong id="conteo-C">{{ resumen.conteo.C }}</strong> ·
       P <strong id="conteo-P">{{ resumen.conteo.P }}</strong> ·

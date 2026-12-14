@@ -272,7 +272,7 @@ def xlsx_proyecto(proyecto, responsable: str) -> bytes:
 
     # --- Resumen con fórmulas -------------------------------------------------------------
     res["A1"] = f"Informe de calidad — {proyecto.codigo} · {proyecto.nombre}"
-    res["A1"].font = Font(bold=True, size=14, color="14532D")
+    res["A1"].font = Font(bold=True, size=14, color="163A66")
     meta = [("Organización", proyecto.organizacion.nombre), ("Cliente", proyecto.cliente),
             ("Gerente del proyecto", proyecto.responsable), ("Estado del proyecto", proyecto.estado),
             ("Fecha de generación", datetime.now().strftime("%d/%m/%Y %H:%M")), ("Responsable del reporte", responsable)]
@@ -315,7 +315,7 @@ def xlsx_proyecto(proyecto, responsable: str) -> bytes:
             celda.number_format = formato
     fila = 12 + len(filas) + 1
     m = sq.metricas(proyecto)
-    res.cell(row=fila, column=1, value="Criterios de salida (calculados por el sistema)").font = Font(bold=True, color="14532D")
+    res.cell(row=fila, column=1, value="Criterios de salida (calculados por el sistema)").font = Font(bold=True, color="163A66")
     for k, c in enumerate(m["criterios"], start=fila + 1):
         res.cell(row=k, column=1, value=c["nombre"])
         res.cell(row=k, column=2, value="Cumple" if c["cumple"] else "No cumple")

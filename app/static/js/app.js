@@ -119,7 +119,7 @@
     }),
     "linea": (ctx, d) => new Chart(ctx, {
       type: "line",
-      data: { labels: d.etiquetas, datasets: [{ label: "Cumplimiento (%)", data: d.valores, borderColor: "#14532d", backgroundColor: "rgba(20,83,45,.12)", fill: true, tension: .25, pointRadius: 5 }] },
+      data: { labels: d.etiquetas, datasets: [{ label: "Cumplimiento (%)", data: d.valores, borderColor: "#1f5296", backgroundColor: "rgba(31,82,150,.12)", fill: true, tension: .25, pointRadius: 5 }] },
       options: {
         responsive: true, maintainAspectRatio: false,
         scales: { y: { min: 0, max: 100, ticks: { callback: (v) => v + " %" } } },

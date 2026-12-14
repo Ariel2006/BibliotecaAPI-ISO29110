@@ -46,7 +46,7 @@
     <thead><tr><th>Proceso / actividad</th><th>Cumplimiento</th><th>Estado</th><th class="num">C</th><th class="num">P</th><th class="num">NC</th><th class="num">NA</th><th class="num">Total</th></tr></thead>
     <tbody>
     {% for pr in resumen.por_proceso %}
-      <tr style="background:var(--verde-50)"><td><strong>{{ pr.nombre }}</strong></td><td><strong>{{ pr.porcentaje_texto }}</strong></td><td>{{ estado(pr.estado) }}</td>
+      <tr style="background:var(--marca-50)"><td><strong>{{ pr.nombre }}</strong></td><td><strong>{{ pr.porcentaje_texto }}</strong></td><td>{{ estado(pr.estado) }}</td>
         <td class="num">{{ pr.conteo.C }}</td><td class="num">{{ pr.conteo.P }}</td><td class="num">{{ pr.conteo.NC }}</td><td class="num">{{ pr.conteo.NA }}</td><td class="num">{{ pr.conteo.total }}</td></tr>
       {% for ap in resumen.por_apartado if ap.proceso == pr.nombre %}
       <tr><td style="padding-left:1.4rem">{{ ap.codigo }} · {{ ap.nombre }}</td><td style="min-width:140px">{{ ap.porcentaje_texto }}{{ barra(ap.porcentaje, ap.estado) }}</td><td>{{ estado(ap.estado) }}</td>

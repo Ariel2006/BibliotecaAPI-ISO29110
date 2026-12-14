@@ -31,7 +31,7 @@ from reportlab.platypus import (
 from app.negocio import cumplimiento as cm_
 from app.negocio import evaluaciones as ev
 
-VERDE = colors.HexColor("#14532d")
+MARCA = colors.HexColor("#163a66")  # color de marca (azul marino)
 GRIS = colors.HexColor("#5b6470")
 GRIS_CLARO = colors.HexColor("#eef1f4")
 NOTA_TABLA4 = ("Los rangos de estado son una convención académica (Tabla 4 de la guía de la actividad); "
@@ -47,10 +47,10 @@ def _p(texto, estilo):
 def _estilos():
     base = getSampleStyleSheet()
     return {
-        "titulo": ParagraphStyle("titulo", parent=base["Title"], fontSize=17, textColor=VERDE, spaceAfter=4),
+        "titulo": ParagraphStyle("titulo", parent=base["Title"], fontSize=17, textColor=MARCA, spaceAfter=4),
         "subtitulo": ParagraphStyle("subtitulo", parent=base["Normal"], fontSize=10, textColor=GRIS,
                                     alignment=TA_CENTER, spaceAfter=10),
-        "h2": ParagraphStyle("h2", parent=base["Heading2"], fontSize=13, textColor=VERDE, spaceBefore=10, spaceAfter=6),
+        "h2": ParagraphStyle("h2", parent=base["Heading2"], fontSize=13, textColor=MARCA, spaceBefore=10, spaceAfter=6),
         "h3": ParagraphStyle("h3", parent=base["Heading3"], fontSize=11, spaceBefore=8, spaceAfter=4),
         "normal": ParagraphStyle("normal", parent=base["Normal"], fontSize=9, leading=12),
         "celda": ParagraphStyle("celda", parent=base["Normal"], fontSize=8, leading=10),
@@ -66,7 +66,7 @@ def _cab(titulos, est):
     return [_p(t, est["cab"]) for t in titulos]
 
 
-def _estilo_tabla(cabecera_fondo=VERDE):
+def _estilo_tabla(cabecera_fondo=MARCA):
     return TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), cabecera_fondo),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
@@ -152,7 +152,7 @@ def pdf_organizacion(resumen: dict, responsable: str) -> bytes:
              str(resumen["normas_conformes"]), str(resumen["total_brechas"])]]
     tk = Table(kpis, colWidths=[3.48 * cm] * 5)
     tk.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), VERDE), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("BACKGROUND", (0, 0), (-1, 0), MARCA), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
         ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"), ("FONTSIZE", (0, 0), (-1, 0), 8),
         ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"), ("FONTSIZE", (0, 1), (-1, 1), 12),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"), ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#c9ced6")),
@@ -293,10 +293,10 @@ def pdf_evaluacion(evaluacion, responsable: str) -> bytes:
                                 6.0 * cm, 1.0 * cm], repeatRows=1)
     estilo = _estilo_tabla()
     for i in filas_proceso:
-        estilo.add("BACKGROUND", (0, i), (-1, i), colors.HexColor("#c8dccf"))
+        estilo.add("BACKGROUND", (0, i), (-1, i), colors.HexColor("#c9d9ef"))
         estilo.add("SPAN", (0, i), (-1, i))
     for i in filas_apartado:
-        estilo.add("BACKGROUND", (0, i), (-1, i), colors.HexColor("#e5f1e8"))
+        estilo.add("BACKGROUND", (0, i), (-1, i), colors.HexColor("#e6eef9"))
         estilo.add("SPAN", (1, i), (-1, i))
     t.setStyle(estilo)
     hist += [t, Spacer(1, 6),
@@ -308,7 +308,7 @@ def pdf_evaluacion(evaluacion, responsable: str) -> bytes:
 # --- Hoja de cálculo ------------------------------------------------------------
 
 _BORDE = Border(*(Side(style="thin", color="C9CED6"),) * 4)
-_CAB = PatternFill("solid", fgColor="14532D")
+_CAB = PatternFill("solid", fgColor="163A66")
 _FUENTE_CAB = Font(bold=True, color="FFFFFF")
 
 
@@ -331,7 +331,7 @@ def xlsx_organizacion(resumen: dict, responsable: str) -> bytes:
     hoja = libro.active
     hoja.title = "Resumen"
     hoja["A1"] = "Reporte de estado de aplicación de normas — ISO-Guía 29110"
-    hoja["A1"].font = Font(bold=True, size=14, color="14532D")
+    hoja["A1"].font = Font(bold=True, size=14, color="163A66")
     meta = [("Organización / proyecto", org.nombre), ("Tamaño del equipo", org.numero_personas),
             ("Perfil objetivo", org.perfil_objetivo), ("Fecha de generación", datetime.now().strftime("%d/%m/%Y %H:%M")),
             ("Responsable del reporte", responsable)]
@@ -402,7 +402,7 @@ def xlsx_organizacion(resumen: dict, responsable: str) -> bytes:
         nombre = f["norma"].codigo[:31]
         h = libro.create_sheet(nombre)
         h["A1"] = f"{f['norma'].designacion} — {f['norma'].titulo}"
-        h["A1"].font = Font(bold=True, size=12, color="14532D")
+        h["A1"].font = Font(bold=True, size=12, color="163A66")
         h["A2"] = f"Cumplimiento: {f['resultado']['porcentaje_texto']} · Estado: {f['resultado']['estado']}"
         _cabecera(h, 4, ["Proceso", "Apartado", "Código", "Ítem a verificar", "Evidencia esperada", "Rol",
                          "Valor", "Responsable", "Fecha", "Observación", "Acción de mejora", "N.º evidencias"])
