@@ -122,12 +122,17 @@ Cámbielas en un despliegue público (Administración › Usuarios) y defina `MO
 2. Edite familia, grupos, normas, apartados e ítems.
 3. Impórtelo desde **Administración › Importar YAML/JSON** o con `flask --app run.py cargar-contenido archivo.yaml`.
 
-## Despliegue en la nube (Render, Railway u otro)
+## Despliegue en la nube (Render, gratis)
 
-1. Suba el repositorio a GitHub.
-2. Cree un servicio web desde el `Dockerfile` (o con *build* `pip install -r requirements-postgres.txt` y *start* `flask --app run.py inicializar && gunicorn run:app`).
-3. Variables de entorno: `APP_ENV=produccion`, `SECRET_KEY=<valor largo aleatorio>`, `DATABASE_URL=<cadena de PostgreSQL>`.
-4. Comparta la URL y el usuario `docente@isoguia.local` con el docente.
+El repositorio incluye `render.yaml`, así que Render configura todo solo:
+
+1. Entre a [render.com](https://render.com) e inicie sesión con su cuenta de GitHub.
+2. En el panel elija **New › Blueprint** y seleccione este repositorio (autorice el acceso si lo pide).
+3. Render lee `render.yaml` y muestra el servicio `iso-guia-29110` en el plan **Free**: pulse **Deploy Blueprint**.
+4. Espere a que el estado diga **Live** (unos minutos) y abra la URL que muestra Render (`https://….onrender.com`).
+5. Entre con `docente@isoguia.local` / `Docente2026` y comparta la URL con el docente.
+
+Limitaciones del plan gratuito: el servicio se suspende tras 15 minutos sin visitas y tarda alrededor de un minuto en despertar; además, como usa SQLite en un disco temporal, los cambios hechos en línea se pierden al reiniciarse (el contenido y los datos de ejemplo se vuelven a cargar solos). Para datos permanentes, defina `DATABASE_URL` con una base PostgreSQL y use `requirements-postgres.txt`, o despliegue con el `Dockerfile`.
 
 ## Estructura
 
