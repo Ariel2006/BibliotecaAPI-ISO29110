@@ -102,3 +102,12 @@ def test_br10_importar_archivo_desde_administracion(admin):
     r = admin.post("/admin/importar", data=datos, content_type="multipart/form-data")
     assert r.status_code == 302
     assert Familia.query.filter_by(codigo="ISO/IEC 25010").one().normas[0].total_items == 9
+
+
+def test_inicio_muestra_total_de_items(app, consultor):
+    """La tarjeta «Ítems de verificación» debe mostrar un número (no el método dict.items)."""
+    html = consultor.get("/").get_data(as_text=True)
+    assert "built-in method" not in html
+    from app.datos.modelos import Norma
+    total = sum(n.total_items for n in Norma.query.all())
+    assert f'<div class="kpi__valor">{total}</div><div class="kpi__etiqueta">Ítems de verificación' in html

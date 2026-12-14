@@ -17,7 +17,7 @@ def inicio():
     recientes = Evaluacion.query.order_by(Evaluacion.fecha.desc()).limit(6).all()
     estadisticas = {
         "normas": Norma.query.count(),
-        "items": sum(n.total_items for n in Norma.query.all()),
+        "items_verificacion": sum(n.total_items for n in Norma.query.all()),
         "organizaciones": Organizacion.query.count(),
         "evaluaciones": Evaluacion.query.count(),
     }
