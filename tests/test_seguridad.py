@@ -86,3 +86,22 @@ def test_se10_cabeceras_de_seguridad(admin):
     assert r.headers["X-Frame-Options"] == "DENY"
     assert "default-src 'self'" in r.headers["Content-Security-Policy"]
     assert r.headers["X-Content-Type-Options"] == "nosniff"
+
+
+def test_salir_borra_la_sesion_recordada(app):
+    """Con «Mantener la sesión iniciada», «Salir» debe cerrar la sesión de verdad."""
+    cliente = app.test_client()
+    r = cliente.post("/login", data={"correo": "consultor@isoguia.local", "password": "Consultor2026", "recordar": "1"})
+    assert r.status_code == 302
+    assert cliente.get_cookie("remember_token") is not None
+    r = cliente.post("/logout")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/login")
+    assert cliente.get_cookie("remember_token") is None
+    r = cliente.get("/login")
+    assert r.status_code == 200 and "Sesión cerrada" in r.get_data(as_text=True)
+    assert cliente.get("/").status_code == 302          # ya no entra solo
+
+
+def test_login_no_muestra_credenciales_de_prueba(app):
+    html = app.test_client().get("/login").get_data(as_text=True)
+    assert "Consultor2026" not in html and "Docente2026" not in html

@@ -1,7 +1,7 @@
 """Inicio y cierre de sesión; cambio de contraseña propia."""
 from urllib.parse import urlparse
 
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from app.extensiones import db
@@ -44,10 +44,18 @@ def login():
 @bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
-    logout_user()
+    # Primero se vacía la sesión y luego se cierra con Flask-Login: así queda marcada
+    # la cookie «Mantener la sesión iniciada» para borrarse. Además se borra aquí mismo,
+    # para que el usuario no vuelva a entrar solo al llegar a la pantalla de inicio.
     session.clear()
+    logout_user()
     flash("Sesión cerrada.", "info")
-    return redirect(url_for("auth.login"))
+    respuesta = redirect(url_for("auth.login"))
+    respuesta.delete_cookie(current_app.config.get("REMEMBER_COOKIE_NAME", "remember_token"),
+                            path=current_app.config.get("REMEMBER_COOKIE_PATH", "/"),
+                            domain=current_app.config.get("REMEMBER_COOKIE_DOMAIN"),
+                            secure=current_app.config.get("REMEMBER_COOKIE_SECURE", False), httponly=True)
+    return respuesta
 
 
 @bp.route("/perfil", methods=["GET", "POST"])
