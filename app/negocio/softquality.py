@@ -633,23 +633,26 @@ def criterios_salida(m: dict) -> list[dict]:
     return [
         {"nombre": "Todos los requisitos vigentes tienen al menos un caso de prueba",
          "cumple": hay_reqs and not r["sin_casos"],
-         "detalle": f"Cobertura {_fmt(p['cobertura_pct'])} ({len(r['sin_casos'])} sin casos)"},
+         "detalle": f"Cobertura {_fmt(p['cobertura_pct'])} ({_n(len(r['sin_casos']), 'requisito', 'requisitos')} sin casos)"},
         {"nombre": "Todos los casos de prueba fueron ejecutados",
          "cumple": p["total"] > 0 and p["ejecutados"] == p["total"],
-         "detalle": f"{p['ejecutados']} de {p['total']} ejecutados"},
+         "detalle": f"{p['ejecutados']} de {p['total']} {'ejecutado' if p['total'] == 1 else 'ejecutados'}"},
         {"nombre": "El último resultado de todos los casos es «Aprobado»",
          "cumple": p["total"] > 0 and p["por_resultado"]["Aprobado"] == p["total"],
-         "detalle": f"{p['por_resultado']['Aprobado']} aprobados · {p['por_resultado']['Fallido']} fallidos · "
-                    f"{p['por_resultado']['Bloqueado']} bloqueados"},
+         "detalle": f"{_n(p['por_resultado']['Aprobado'], 'aprobado', 'aprobados')} · "
+                    f"{_n(p['por_resultado']['Fallido'], 'fallido', 'fallidos')} · "
+                    f"{_n(p['por_resultado']['Bloqueado'], 'bloqueado', 'bloqueados')}"},
         {"nombre": "No hay defectos críticos ni de severidad alta abiertos",
          "cumple": d["criticos_altos"] == 0,
-         "detalle": f"{d['criticos_altos']} críticos/altos abiertos · {d['abiertos']} abiertos en total"},
+         "detalle": f"{_n(d['criticos_altos'], 'crítico o alto abierto', 'críticos o altos abiertos')} · "
+                    f"{_n(d['abiertos'], 'abierto', 'abiertos')} en total"},
         {"nombre": "Todos los requisitos vigentes están verificados",
          "cumple": hay_reqs and r["verificados_pct"] == 100.0,
          "detalle": f"Verificados {_fmt(r['verificados_pct'])}"},
         {"nombre": "Todas las tareas del plan están completadas",
          "cumple": t["total"] > 0 and t["completadas"] == t["total"],
-         "detalle": f"{t['completadas']} de {t['total']} completadas · {len(t['atrasadas'])} atrasadas"},
+         "detalle": f"{t['completadas']} de {t['total']} {'completada' if t['total'] == 1 else 'completadas'} · "
+                    f"{_n(len(t['atrasadas']), 'atrasada', 'atrasadas')}"},
     ]
 
 
@@ -668,10 +671,11 @@ def estado_calidad(m: dict) -> str:
 def alertas(m: dict) -> list[str]:
     salida = []
     if m["defectos"]["criticos_altos"]:
-        salida.append(f"{m['defectos']['criticos_altos']} defecto(s) crítico(s) o de severidad alta abiertos.")
+        salida.append(_n(m["defectos"]["criticos_altos"], "defecto crítico o de severidad alta abierto.",
+                         "defectos críticos o de severidad alta abiertos."))
     if m["tareas"]["atrasadas"]:
         codigos = ", ".join(t.codigo for t in m["tareas"]["atrasadas"][:6])
-        salida.append(f"{len(m['tareas']['atrasadas'])} tarea(s) atrasada(s): {codigos}.")
+        salida.append(f"{_n(len(m['tareas']['atrasadas']), 'tarea atrasada', 'tareas atrasadas')}: {codigos}.")
     if m["requisitos"]["sin_casos"]:
         codigos = ", ".join(r.codigo for r in m["requisitos"]["sin_casos"][:8])
         salida.append(f"Requisitos sin casos de prueba: {codigos}.")
@@ -680,11 +684,17 @@ def alertas(m: dict) -> list[str]:
         salida.append(f"La tasa de aprobación de pruebas ({_fmt(aprob)}) está bajo el umbral del "
                       f"{UMBRAL_APROBACION_RIESGO:.0f} %.")
     if m["pruebas"]["sin_requisito"]:
-        salida.append(f"{len(m['pruebas']['sin_requisito'])} caso(s) de prueba no están ligados a un requisito.")
+        n = len(m["pruebas"]["sin_requisito"])
+        salida.append(f"{_n(n, 'caso de prueba no está ligado', 'casos de prueba no están ligados')} a un requisito.")
     desv = m["tareas"]["desviacion_esfuerzo_pct"]
     if desv is not None and desv > 20:
         salida.append(f"El esfuerzo real supera al estimado en {_fmt(desv)} en las tareas completadas.")
     return salida
+
+
+def _n(cantidad: int, singular: str, plural: str) -> str:
+    """«1 tarea atrasada» / «2 tareas atrasadas»."""
+    return f"{cantidad} {singular if cantidad == 1 else plural}"
 
 
 def _fmt(valor):
