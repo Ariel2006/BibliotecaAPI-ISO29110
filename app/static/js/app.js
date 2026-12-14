@@ -11,6 +11,48 @@
     if (mensaje && !window.confirm(mensaje)) e.preventDefault();
   });
 
+  // --- Avisos emergentes --------------------------------------------------------
+  const avisos = document.querySelector(".avisos");
+  if (avisos) {
+    const cabecera = document.querySelector(".cabecera");
+    const ubicar = () => {
+      const alto = cabecera ? cabecera.getBoundingClientRect().bottom : 0;
+      avisos.style.setProperty("--avisos-arriba", `${Math.max(alto, 0) + 16}px`);
+    };
+    ubicar();
+    window.addEventListener("resize", ubicar);
+    avisos.querySelectorAll("[data-aviso]").forEach((aviso) => {
+      const cerrar = () => {
+        if (aviso.classList.contains("aviso--saliendo")) return;
+        aviso.classList.add("aviso--saliendo");
+        setTimeout(() => { aviso.remove(); if (!avisos.children.length) avisos.remove(); }, 260);
+      };
+      aviso.querySelector("[data-cerrar-aviso]")?.addEventListener("click", cerrar);
+      const espera = parseInt(aviso.dataset.autocerrar || "0", 10);
+      if (!espera) return;
+      let restante = espera;
+      let inicio = Date.now();
+      let reloj = setTimeout(cerrar, restante);
+      let pausado = false;
+      const pausar = () => {
+        if (pausado) return;
+        pausado = true;
+        clearTimeout(reloj);
+        restante = Math.max(restante - (Date.now() - inicio), 1500);
+      };
+      const seguir = () => {
+        if (!pausado || aviso.matches(":hover") || aviso.contains(document.activeElement)) return;
+        pausado = false;
+        inicio = Date.now();
+        reloj = setTimeout(cerrar, restante);
+      };
+      aviso.addEventListener("mouseenter", pausar);
+      aviso.addEventListener("focusin", pausar);
+      aviso.addEventListener("mouseleave", seguir);
+      aviso.addEventListener("focusout", seguir);
+    });
+  }
+
   // Selectores que envían su formulario al cambiar (sin JS en línea por la CSP)
   document.querySelectorAll("select[data-autoenviar]").forEach((s) => {
     s.addEventListener("change", () => s.form && s.form.submit());

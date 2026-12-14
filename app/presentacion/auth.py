@@ -49,7 +49,7 @@ def logout():
     # para que el usuario no vuelva a entrar solo al llegar a la pantalla de inicio.
     session.clear()
     logout_user()
-    flash("Sesión cerrada.", "info")
+    flash("Su sesión se cerró correctamente. ¡Hasta pronto!", "salida")
     respuesta = redirect(url_for("auth.login"))
     respuesta.delete_cookie(current_app.config.get("REMEMBER_COOKIE_NAME", "remember_token"),
                             path=current_app.config.get("REMEMBER_COOKIE_PATH", "/"),

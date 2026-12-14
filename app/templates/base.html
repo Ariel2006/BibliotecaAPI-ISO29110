@@ -53,16 +53,29 @@
   </header>
   {% endif %}
 
-  <main id="contenido" class="{% block clase_main %}contenedor{% endblock %}" tabindex="-1">
-    {% with mensajes = get_flashed_messages(with_categories=true) %}
-      {% if mensajes %}
-      <div class="avisos" role="status" aria-live="polite">
-        {% for categoria, mensaje in mensajes %}
-        <p class="aviso aviso--{{ categoria }}">{{ mensaje }}</p>
-        {% endfor %}
+  {# Avisos emergentes: los de éxito e información se cierran solos; los errores esperan al usuario #}
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+    {% set titulos = {'ok': 'Listo', 'error': 'No se pudo completar', 'info': 'Aviso', 'salida': 'Sesión cerrada'} %}
+    {% set iconos = {'ok': '✓', 'error': '!', 'info': 'i', 'salida': '✓'} %}
+    <div class="avisos" aria-live="polite">
+      {% for categoria, mensaje in mensajes %}
+      <div class="aviso aviso--{{ categoria }}" role="{{ 'alert' if categoria == 'error' else 'status' }}" data-aviso
+           {% if categoria != 'error' %}data-autocerrar="5000"{% endif %}>
+        <span class="aviso__icono" aria-hidden="true">{{ iconos.get(categoria, 'i') }}</span>
+        <div class="aviso__texto">
+          <strong>{{ titulos.get(categoria, 'Aviso') }}</strong>
+          <span>{{ mensaje }}</span>
+        </div>
+        <button type="button" class="aviso__cerrar" data-cerrar-aviso aria-label="Cerrar este mensaje">×</button>
+        {% if categoria != 'error' %}<span class="aviso__tiempo" aria-hidden="true"></span>{% endif %}
       </div>
-      {% endif %}
-    {% endwith %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="contenido" class="{% block clase_main %}contenedor{% endblock %}" tabindex="-1">
     {% block contenido %}{% endblock %}
   </main>
 
